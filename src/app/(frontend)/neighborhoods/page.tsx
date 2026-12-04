@@ -143,7 +143,7 @@ export default async function NeighborhoodsPage({ searchParams }: { searchParams
         {/* Focus filter chips */}
         <div style={{ display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
           {FOCUS_OPTIONS.map((opt) => (
-            <Link key={opt.value} href={buildUrl({ focus: opt.value || undefined, type: undefined })}
+            <Link prefetch={false} key={opt.value} href={buildUrl({ focus: opt.value || undefined, type: undefined })}
               style={{
                 ...chipStyle(focusFilter === opt.value),
                 ...(opt.value && !focusFilter ? { borderColor: FOCUS_COLORS[opt.value], color: FOCUS_COLORS[opt.value] } : {}),
@@ -165,16 +165,16 @@ export default async function NeighborhoodsPage({ searchParams }: { searchParams
           <div className="filter-group">
             <h2 className="filter-label">Sort By</h2>
             {SORT_OPTIONS.map((opt) => (
-              <label key={opt.value}><Link href={buildUrl({ sort: opt.value })} style={sortParam === opt.value ? activeStyle : inactiveStyle}>{opt.label}</Link></label>
+              <label key={opt.value}><Link prefetch={false} href={buildUrl({ sort: opt.value })} style={sortParam === opt.value ? activeStyle : inactiveStyle}>{opt.label}</Link></label>
             ))}
           </div>
 
           <div className="filter-group">
             <h2 className="filter-label">Focus</h2>
-            <label><Link href={buildUrl({ focus: undefined })} style={!focusFilter ? activeStyle : inactiveStyle}>All ({classified.length})</Link></label>
+            <label><Link prefetch={false} href={buildUrl({ focus: undefined })} style={!focusFilter ? activeStyle : inactiveStyle}>All ({classified.length})</Link></label>
             {Object.entries(focusCounts).filter(([, n]) => n > 0).map(([focus, n]) => (
               <label key={focus}>
-                <Link href={buildUrl({ focus })} style={focusFilter === focus ? activeStyle : inactiveStyle}>
+                <Link prefetch={false} href={buildUrl({ focus })} style={focusFilter === focus ? activeStyle : inactiveStyle}>
                   <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', background: FOCUS_COLORS[focus], marginRight: 4 }} />
                   {focusLabel(focus)} ({n})
                 </Link>
@@ -184,10 +184,10 @@ export default async function NeighborhoodsPage({ searchParams }: { searchParams
 
           <div className="filter-group">
             <h2 className="filter-label">Contains</h2>
-            <label><Link href={buildUrl({ type: undefined })} style={!typeFilter ? activeStyle : inactiveStyle}>All types</Link></label>
+            <label><Link prefetch={false} href={buildUrl({ type: undefined })} style={!typeFilter ? activeStyle : inactiveStyle}>All types</Link></label>
             {typeCounts.map((tc: any) => (
               <label key={tc.entity_type}>
-                <Link href={buildUrl({ type: tc.entity_type })} style={typeFilter === tc.entity_type ? activeStyle : inactiveStyle}>
+                <Link prefetch={false} href={buildUrl({ type: tc.entity_type })} style={typeFilter === tc.entity_type ? activeStyle : inactiveStyle}>
                   <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', background: GRAPH_COLORS[tc.entity_type] || '#999', marginRight: 4 }} />
                   {ENTITY_TYPE_LABELS[tc.entity_type] || tc.entity_type} ({tc.cnt})
                 </Link>

@@ -158,11 +158,12 @@ export default async function AuthorsPage({ searchParams }: { searchParams: Prom
         </form>
 
         <div className="type-chips" style={{ justifyContent: 'flex-start', flexWrap: 'wrap', marginBottom: 8 }}>
-          <Link className={`type-chip ${!letter && !query ? 'active' : ''}`} href={buildUrl(params, { letter: undefined, q: undefined, page: undefined })}>All</Link>
+          <Link prefetch={false} className={`type-chip ${!letter && !query ? 'active' : ''}`} href={buildUrl(params, { letter: undefined, q: undefined, page: undefined })}>All</Link>
           {alphabet.map((l) => (
             <Link
               key={l}
               className={`type-chip ${letter === l ? 'active' : ''}`}
+              prefetch={false}
               href={buildUrl(params, { letter: l, q: undefined, page: undefined })}
               style={{ minWidth: '32px', textAlign: 'center', padding: '4px 6px' }}
             >
@@ -188,6 +189,7 @@ export default async function AuthorsPage({ searchParams }: { searchParams: Prom
             {SORT_OPTIONS.map((opt) => (
               <label key={opt.value}>
                 <Link
+                  prefetch={false}
                   href={buildUrl(params, { sort: opt.value === 'works' ? undefined : opt.value, page: undefined })}
                   style={{
                     fontWeight: sortParam === opt.value ? 700 : 400,
@@ -205,6 +207,7 @@ export default async function AuthorsPage({ searchParams }: { searchParams: Prom
             {FILTER_OPTIONS.map((opt) => (
               <label key={opt.value}>
                 <Link
+                  prefetch={false}
                   href={buildUrl(params, { filter: opt.value || undefined, page: undefined })}
                   style={{
                     fontWeight: filterParam === opt.value ? 700 : 400,
@@ -250,7 +253,7 @@ export default async function AuthorsPage({ searchParams }: { searchParams: Prom
           {authors.totalPages > 1 && (
             <div className="pagination">
               {page > 1 && (
-                <Link href={buildUrl(params, { page: String(page - 1) })}>Prev</Link>
+                <Link prefetch={false} href={buildUrl(params, { page: String(page - 1) })}>Prev</Link>
               )}
               {Array.from({ length: Math.min(authors.totalPages, 7) }, (_, i) => {
                 let p: number
@@ -262,6 +265,7 @@ export default async function AuthorsPage({ searchParams }: { searchParams: Prom
                   <Link
                     key={p}
                     className={p === page ? 'active' : ''}
+                    prefetch={false}
                     href={buildUrl(params, { page: String(p) })}
                   >
                     {p}
@@ -269,7 +273,7 @@ export default async function AuthorsPage({ searchParams }: { searchParams: Prom
                 )
               })}
               {page < authors.totalPages && (
-                <Link href={buildUrl(params, { page: String(page + 1) })}>Next</Link>
+                <Link prefetch={false} href={buildUrl(params, { page: String(page + 1) })}>Next</Link>
               )}
             </div>
           )}

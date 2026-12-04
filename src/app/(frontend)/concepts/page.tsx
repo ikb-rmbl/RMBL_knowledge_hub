@@ -161,9 +161,9 @@ export default async function ConceptsPage({ searchParams }: { searchParams: Pro
         </form>
 
         <div style={{ display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
-          <Link href={buildUrl({ discipline: undefined, type: undefined, page: '1' })} style={chipStyle(!disciplineFilter && !typeFilter)}>All ({total.toLocaleString()})</Link>
+          <Link prefetch={false} href={buildUrl({ discipline: undefined, type: undefined, page: '1' })} style={chipStyle(!disciplineFilter && !typeFilter)}>All ({total.toLocaleString()})</Link>
           {discCounts.map((dc: any) => (
-            <Link key={dc.discipline} href={buildUrl({ discipline: dc.discipline, type: undefined, page: '1' })} style={chipStyle(disciplineFilter === dc.discipline)}>{DISCIPLINE_LABELS[dc.discipline] || dc.discipline} ({dc.cnt})</Link>
+            <Link prefetch={false} key={dc.discipline} href={buildUrl({ discipline: dc.discipline, type: undefined, page: '1' })} style={chipStyle(disciplineFilter === dc.discipline)}>{DISCIPLINE_LABELS[dc.discipline] || dc.discipline} ({dc.cnt})</Link>
           ))}
           <Link href="/explore/concepts" style={{ ...chipStyle(false), marginLeft: 'auto', background: 'var(--color-accent)', color: '#fff' }}>Explore Concept Graph</Link>
         </div>
@@ -176,23 +176,23 @@ export default async function ConceptsPage({ searchParams }: { searchParams: Pro
           <div className="filter-group">
             <h2 className="filter-label">Sort By</h2>
             {SORT_OPTIONS.map((opt) => (
-              <label key={opt.value}><Link href={buildUrl({ sort: opt.value, page: '1' })} style={sortParam === opt.value ? activeStyle : inactiveStyle}>{opt.label}</Link></label>
+              <label key={opt.value}><Link prefetch={false} href={buildUrl({ sort: opt.value, page: '1' })} style={sortParam === opt.value ? activeStyle : inactiveStyle}>{opt.label}</Link></label>
             ))}
           </div>
 
           <div className="filter-group">
             <h2 className="filter-label">Type</h2>
-            <label><Link href={buildUrl({ type: undefined, page: '1' })} style={!typeFilter ? activeStyle : inactiveStyle}>All</Link></label>
+            <label><Link prefetch={false} href={buildUrl({ type: undefined, page: '1' })} style={!typeFilter ? activeStyle : inactiveStyle}>All</Link></label>
             {typeCounts.map((tc: any) => (
-              <label key={tc.concept_type}><Link href={buildUrl({ type: tc.concept_type, page: '1' })} style={typeFilter === tc.concept_type ? activeStyle : inactiveStyle}>{tc.concept_type.replace(/_/g, ' ')} ({tc.cnt})</Link></label>
+              <label key={tc.concept_type}><Link prefetch={false} href={buildUrl({ type: tc.concept_type, page: '1' })} style={typeFilter === tc.concept_type ? activeStyle : inactiveStyle}>{tc.concept_type.replace(/_/g, ' ')} ({tc.cnt})</Link></label>
             ))}
           </div>
 
           <div className="filter-group">
             <h2 className="filter-label">Scope</h2>
-            <label><Link href={buildUrl({ scope: undefined, page: '1' })} style={!scopeFilter ? activeStyle : inactiveStyle}>All</Link></label>
+            <label><Link prefetch={false} href={buildUrl({ scope: undefined, page: '1' })} style={!scopeFilter ? activeStyle : inactiveStyle}>All</Link></label>
             {scopeCounts.map((sc: any) => (
-              <label key={sc.scope}><Link href={buildUrl({ scope: sc.scope, page: '1' })} style={scopeFilter === sc.scope ? activeStyle : inactiveStyle}>{sc.scope.replace(/_/g, ' ')} ({sc.cnt})</Link></label>
+              <label key={sc.scope}><Link prefetch={false} href={buildUrl({ scope: sc.scope, page: '1' })} style={scopeFilter === sc.scope ? activeStyle : inactiveStyle}>{sc.scope.replace(/_/g, ' ')} ({sc.cnt})</Link></label>
             ))}
           </div>
         </aside>
@@ -217,9 +217,9 @@ export default async function ConceptsPage({ searchParams }: { searchParams: Pro
 
         {totalPages > 1 && (
           <div className="pagination">
-            {page > 1 && <Link href={buildUrl({ page: String(page - 1) })}>Previous</Link>}
+            {page > 1 && <Link prefetch={false} href={buildUrl({ page: String(page - 1) })}>Previous</Link>}
             <span>Page {page} of {totalPages}</span>
-            {page < totalPages && <Link href={buildUrl({ page: String(page + 1) })}>Next</Link>}
+            {page < totalPages && <Link prefetch={false} href={buildUrl({ page: String(page + 1) })}>Next</Link>}
           </div>
         )}
       </div>

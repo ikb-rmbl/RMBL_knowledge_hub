@@ -350,6 +350,7 @@ export default async function HomePage() {
                   <Link
                     key={name}
                     className="topic-link"
+                    prefetch={false}
                     href={`/search?topic=${encodeURIComponent(name)}`}
                   >
                     {name}

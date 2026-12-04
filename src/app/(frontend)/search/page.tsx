@@ -705,7 +705,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             <div style={{ fontSize: '13px', marginBottom: '12px', padding: '8px 12px', background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-sm)', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span>Filtered by neighborhood:</span>
               <Link href={`/neighborhoods/${neighborhoodParam}`} style={{ fontWeight: 600, color: 'var(--color-accent)' }}>{nbr.title}</Link>
-              <Link href={`/search${typeFilter ? '?type=' + typeFilter : ''}`} style={{ marginLeft: 'auto', fontSize: '12px', color: 'var(--color-text-muted)' }}>Clear filter</Link>
+              <Link prefetch={false} href={`/search${typeFilter ? '?type=' + typeFilter : ''}`} style={{ marginLeft: 'auto', fontSize: '12px', color: 'var(--color-text-muted)' }}>Clear filter</Link>
             </div>
           )
         })()}
@@ -719,11 +719,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         </form>
 
         <div className="type-chips" style={{ justifyContent: 'flex-start', marginBottom: 8 }}>
-          <Link className={`type-chip ${!typeFilter ? 'active' : ''}`} href={buildUrl(params, { type: undefined, pubType: undefined, page: undefined })}>All</Link>
-          <Link className={`type-chip ${typeFilter === 'documents' ? 'active' : ''}`} href={buildUrl(params, { type: 'documents', pubType: undefined, page: undefined })}>Documents</Link>
-          <Link className={`type-chip ${typeFilter === 'publications' ? 'active' : ''}`} href={buildUrl(params, { type: 'publications', page: undefined })}>Publications</Link>
-          <Link className={`type-chip ${typeFilter === 'datasets' ? 'active' : ''}`} href={buildUrl(params, { type: 'datasets', pubType: undefined, page: undefined })}>Datasets</Link>
-          <Link className={`type-chip ${typeFilter === 'stories' ? 'active' : ''}`} href={buildUrl(params, { type: 'stories', pubType: undefined, page: undefined })}>Stories</Link>
+          <Link prefetch={false} className={`type-chip ${!typeFilter ? 'active' : ''}`} href={buildUrl(params, { type: undefined, pubType: undefined, page: undefined })}>All</Link>
+          <Link prefetch={false} className={`type-chip ${typeFilter === 'documents' ? 'active' : ''}`} href={buildUrl(params, { type: 'documents', pubType: undefined, page: undefined })}>Documents</Link>
+          <Link prefetch={false} className={`type-chip ${typeFilter === 'publications' ? 'active' : ''}`} href={buildUrl(params, { type: 'publications', page: undefined })}>Publications</Link>
+          <Link prefetch={false} className={`type-chip ${typeFilter === 'datasets' ? 'active' : ''}`} href={buildUrl(params, { type: 'datasets', pubType: undefined, page: undefined })}>Datasets</Link>
+          <Link prefetch={false} className={`type-chip ${typeFilter === 'stories' ? 'active' : ''}`} href={buildUrl(params, { type: 'stories', pubType: undefined, page: undefined })}>Stories</Link>
           {typeFilter === 'publications' && (
             <Link href="/explore/publications" style={{ marginLeft: 'auto', padding: '6px 14px', fontSize: '12px', borderRadius: 'var(--radius-sm)', background: 'var(--color-accent)', color: '#fff', textDecoration: 'none' }}>Explore Publication Graph</Link>
           )}
@@ -814,7 +814,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             <div className="advanced-actions">
               <button type="submit">Search publications</button>
               {advFieldsInPlay && (
-                <Link href={buildUrl(params, {
+                <Link prefetch={false} href={buildUrl(params, {
                   ...Object.fromEntries(ADVANCED_FIELDS.map((f) => [f, undefined])),
                   adv: '1', page: undefined,
                 })}>Clear fields</Link>
@@ -833,6 +833,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             {[...SORT_OPTIONS, ...((typeFilter === 'publications' || useAdvanced) ? PUB_SORT_OPTIONS : [])].map((opt) => (
               <label key={opt.value}>
                 <Link
+                  prefetch={false}
                   href={buildUrl(params, { sort: opt.value === defaultSort ? undefined : opt.value, page: undefined })}
                   style={{
                     fontWeight: sortParam === opt.value ? 700 : 400,
@@ -850,14 +851,14 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             <div className="filter-group">
               <h2 className="filter-label">Source</h2>
               <label>
-                <Link href={buildUrl(params, { source: undefined, page: undefined })}
+                <Link prefetch={false} href={buildUrl(params, { source: undefined, page: undefined })}
                   style={{ fontWeight: !sourceFilter ? 700 : 400, color: !sourceFilter ? 'var(--color-accent)' : 'inherit' }}>
                   All sources
                 </Link>
               </label>
               {(Object.keys(DOCUMENT_SOURCES) as DocumentSourceKey[]).map((key) => (
                 <label key={key}>
-                  <Link href={buildUrl(params, { source: sourceFilter === key ? undefined : key, type: 'documents', page: undefined })}
+                  <Link prefetch={false} href={buildUrl(params, { source: sourceFilter === key ? undefined : key, type: 'documents', page: undefined })}
                     style={{ fontWeight: sourceFilter === key ? 700 : 400, color: sourceFilter === key ? 'var(--color-accent)' : 'inherit' }}>
                     {DOCUMENT_SOURCES[key].label} ({sourceCounts[key].toLocaleString()})
                   </Link>
@@ -872,6 +873,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               <h2 className="filter-label">RMBL Research</h2>
               <label>
                 <Link
+                  prefetch={false}
                   href={buildUrl(params, {
                     rmbl: rmblFilter ? undefined : 'yes',
                     type: typeFilter || 'publications',
@@ -887,6 +889,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               </label>
               <label>
                 <Link
+                  prefetch={false}
                   href={buildUrl(params, {
                     undergrad: undergradFilter ? undefined : 'yes',
                     type: typeFilter || 'publications',
@@ -907,6 +910,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               {(Object.keys(PROGRAM_FILTERS) as ProgramKey[]).map((key) => (
                 <label key={key}>
                   <Link
+                    prefetch={false}
                     href={buildUrl(params, {
                       program: programFilter === key ? undefined : key,
                       type: typeFilter || 'publications',
@@ -931,6 +935,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               {projectFacet.map((proj: any) => (
                 <label key={proj.id}>
                   <Link
+                    prefetch={false}
                     href={buildUrl(params, {
                       project: projectFilter === proj.id ? undefined : String(proj.id),
                       type: typeFilter || 'publications',
@@ -946,7 +951,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                 </label>
               ))}
               {projectFilter && (
-                <Link href={buildUrl(params, { project: undefined, page: undefined })} style={{ fontSize: '13px', marginTop: '8px', display: 'block' }}>
+                <Link prefetch={false} href={buildUrl(params, { project: undefined, page: undefined })} style={{ fontSize: '13px', marginTop: '8px', display: 'block' }}>
                   Clear project filter
                 </Link>
               )}
@@ -963,6 +968,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               {PUB_TYPE_OPTIONS.map((opt) => (
                 <label key={opt.value}>
                   <Link
+                    prefetch={false}
                     href={buildUrl(params, {
                       pubType: pubTypeFilter === opt.value ? undefined : opt.value,
                       type: typeFilter || 'publications',
@@ -978,7 +984,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                 </label>
               ))}
               {pubTypeFilter && (
-                <Link href={buildUrl(params, { pubType: undefined, page: undefined })} style={{ fontSize: '13px', marginTop: '8px', display: 'block' }}>
+                <Link prefetch={false} href={buildUrl(params, { pubType: undefined, page: undefined })} style={{ fontSize: '13px', marginTop: '8px', display: 'block' }}>
                   Clear type filter
                 </Link>
               )}
@@ -1036,7 +1042,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               </div>
             </form>
             {(yearFrom || yearTo) && (
-              <Link href={buildUrl(params, { yearFrom: undefined, yearTo: undefined, page: undefined })} style={{ fontSize: '13px', marginTop: '8px', display: 'block' }}>
+              <Link prefetch={false} href={buildUrl(params, { yearFrom: undefined, yearTo: undefined, page: undefined })} style={{ fontSize: '13px', marginTop: '8px', display: 'block' }}>
                 Clear date filter
               </Link>
             )}
@@ -1049,6 +1055,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               {g.topics.map((name) => (
                 <label key={name}>
                   <Link
+                    prefetch={false}
                     href={buildUrl(params, {
                       topic: topicFilter === name ? undefined : name,
                       page: undefined,
@@ -1066,7 +1073,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           ))}
           {topicFilter && (
             <div className="filter-group">
-              <Link href={buildUrl(params, { topic: undefined, page: undefined })} style={{ fontSize: '13px' }}>
+              <Link prefetch={false} href={buildUrl(params, { topic: undefined, page: undefined })} style={{ fontSize: '13px' }}>
                 Clear topic filter
               </Link>
             </div>
@@ -1185,7 +1192,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           {totalPages > 1 && (
             <div className="pagination">
               {page > 1 && (
-                <Link href={buildUrl(params, { page: String(page - 1) })}>Prev</Link>
+                <Link prefetch={false} href={buildUrl(params, { page: String(page - 1) })}>Prev</Link>
               )}
               {Array.from({ length: Math.min(totalPages, 7) }, (_, i) => {
                 // Show pages around current page
@@ -1203,6 +1210,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                   <Link
                     key={p}
                     className={p === page ? 'active' : ''}
+                    prefetch={false}
                     href={buildUrl(params, { page: String(p) })}
                   >
                     {p}
@@ -1210,7 +1218,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                 )
               })}
               {page < totalPages && (
-                <Link href={buildUrl(params, { page: String(page + 1) })}>Next</Link>
+                <Link prefetch={false} href={buildUrl(params, { page: String(page + 1) })}>Next</Link>
               )}
             </div>
           )}

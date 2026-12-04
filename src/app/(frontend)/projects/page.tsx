@@ -160,10 +160,10 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
 
         {/* Type chips */}
         <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
-          <Link href={buildUrl(params, { type: undefined })} style={{ padding: '6px 14px', borderRadius: 'var(--radius-sm)', background: !typeFilter ? 'var(--color-accent)' : 'var(--color-surface)', color: !typeFilter ? '#fff' : 'inherit', border: '1px solid var(--color-border)', textDecoration: 'none', fontSize: '13px' }}>All ({projects.docs.length})</Link>
-          <Link href={buildUrl(params, { type: typeFilter === 'program' ? undefined : 'program' })} style={{ padding: '6px 14px', borderRadius: 'var(--radius-sm)', background: typeFilter === 'program' ? 'var(--color-accent)' : 'var(--color-surface)', color: typeFilter === 'program' ? '#fff' : 'inherit', border: '1px solid var(--color-border)', textDecoration: 'none', fontSize: '13px' }}>Programs</Link>
-          <Link href={buildUrl(params, { type: typeFilter === 'campaign' ? undefined : 'campaign' })} style={{ padding: '6px 14px', borderRadius: 'var(--radius-sm)', background: typeFilter === 'campaign' ? 'var(--color-accent)' : 'var(--color-surface)', color: typeFilter === 'campaign' ? '#fff' : 'inherit', border: '1px solid var(--color-border)', textDecoration: 'none', fontSize: '13px' }}>Campaigns</Link>
-          <Link href={buildUrl(params, { type: typeFilter === 'research_plan' ? undefined : 'research_plan' })} style={{ padding: '6px 14px', borderRadius: 'var(--radius-sm)', background: typeFilter === 'research_plan' ? 'var(--color-accent)' : 'var(--color-surface)', color: typeFilter === 'research_plan' ? '#fff' : 'inherit', border: '1px solid var(--color-border)', textDecoration: 'none', fontSize: '13px' }}>Research Plans</Link>
+          <Link prefetch={false} href={buildUrl(params, { type: undefined })} style={{ padding: '6px 14px', borderRadius: 'var(--radius-sm)', background: !typeFilter ? 'var(--color-accent)' : 'var(--color-surface)', color: !typeFilter ? '#fff' : 'inherit', border: '1px solid var(--color-border)', textDecoration: 'none', fontSize: '13px' }}>All ({projects.docs.length})</Link>
+          <Link prefetch={false} href={buildUrl(params, { type: typeFilter === 'program' ? undefined : 'program' })} style={{ padding: '6px 14px', borderRadius: 'var(--radius-sm)', background: typeFilter === 'program' ? 'var(--color-accent)' : 'var(--color-surface)', color: typeFilter === 'program' ? '#fff' : 'inherit', border: '1px solid var(--color-border)', textDecoration: 'none', fontSize: '13px' }}>Programs</Link>
+          <Link prefetch={false} href={buildUrl(params, { type: typeFilter === 'campaign' ? undefined : 'campaign' })} style={{ padding: '6px 14px', borderRadius: 'var(--radius-sm)', background: typeFilter === 'campaign' ? 'var(--color-accent)' : 'var(--color-surface)', color: typeFilter === 'campaign' ? '#fff' : 'inherit', border: '1px solid var(--color-border)', textDecoration: 'none', fontSize: '13px' }}>Campaigns</Link>
+          <Link prefetch={false} href={buildUrl(params, { type: typeFilter === 'research_plan' ? undefined : 'research_plan' })} style={{ padding: '6px 14px', borderRadius: 'var(--radius-sm)', background: typeFilter === 'research_plan' ? 'var(--color-accent)' : 'var(--color-surface)', color: typeFilter === 'research_plan' ? '#fff' : 'inherit', border: '1px solid var(--color-border)', textDecoration: 'none', fontSize: '13px' }}>Research Plans</Link>
         </div>
       </div>
 
@@ -175,6 +175,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
             {SORT_OPTIONS.map((opt) => (
               <label key={opt.value}>
                 <Link
+                  prefetch={false}
                   href={buildUrl(params, { sort: opt.value === DEFAULT_SORT ? undefined : opt.value })}
                   style={{
                     fontWeight: sortParam === opt.value ? 700 : 400,
@@ -193,6 +194,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
             {STATUS_OPTIONS.map((opt) => (
               <label key={opt.value}>
                 <Link
+                  prefetch={false}
                   href={buildUrl(params, { status: statusFilter === opt.value ? undefined : opt.value })}
                   style={{
                     fontWeight: statusFilter === opt.value ? 700 : 400,
@@ -212,6 +214,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
               {fieldOptions.map(([field, count]) => (
                 <label key={field}>
                   <Link
+                    prefetch={false}
                     href={buildUrl(params, { field: fieldFilter === field ? undefined : field })}
                     style={{
                       fontWeight: fieldFilter === field ? 700 : 400,
@@ -301,11 +304,11 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
               {pageCount > 1 && (
                 <nav aria-label="Research plan pages" style={{ display: 'flex', gap: '16px', alignItems: 'center', margin: '20px 0', fontSize: '14px' }}>
                   {page > 1
-                    ? <Link href={buildUrl(params, { page: String(page - 1) })}>&larr; Previous</Link>
+                    ? <Link prefetch={false} href={buildUrl(params, { page: String(page - 1) })}>&larr; Previous</Link>
                     : <span style={{ color: 'var(--color-text-muted)' }}>&larr; Previous</span>}
                   <span>Page {page} of {pageCount}</span>
                   {page < pageCount
-                    ? <Link href={buildUrl(params, { page: String(page + 1) })}>Next &rarr;</Link>
+                    ? <Link prefetch={false} href={buildUrl(params, { page: String(page + 1) })}>Next &rarr;</Link>
                     : <span style={{ color: 'var(--color-text-muted)' }}>Next &rarr;</span>}
                 </nav>
               )}

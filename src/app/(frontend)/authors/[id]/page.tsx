@@ -258,16 +258,16 @@ export default async function AuthorDetail({ params, searchParams }: { params: P
             <h2>Works ({totalWorks})</h2>
 
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
-              <Link href={buildUrl(id, sp, { workType: undefined })} style={chipStyle(!workTypeFilter)}>All ({totalWorks})</Link>
-              {publications.length > 0 && <Link href={buildUrl(id, sp, { workType: 'publication' })} style={chipStyle(workTypeFilter === 'publication')}>Publications ({publications.length})</Link>}
-              {datasets.length > 0 && <Link href={buildUrl(id, sp, { workType: 'dataset' })} style={chipStyle(workTypeFilter === 'dataset')}>Datasets ({datasets.length})</Link>}
-              {documents.length > 0 && <Link href={buildUrl(id, sp, { workType: 'document' })} style={chipStyle(workTypeFilter === 'document')}>Documents ({documents.length})</Link>}
+              <Link prefetch={false} href={buildUrl(id, sp, { workType: undefined })} style={chipStyle(!workTypeFilter)}>All ({totalWorks})</Link>
+              {publications.length > 0 && <Link prefetch={false} href={buildUrl(id, sp, { workType: 'publication' })} style={chipStyle(workTypeFilter === 'publication')}>Publications ({publications.length})</Link>}
+              {datasets.length > 0 && <Link prefetch={false} href={buildUrl(id, sp, { workType: 'dataset' })} style={chipStyle(workTypeFilter === 'dataset')}>Datasets ({datasets.length})</Link>}
+              {documents.length > 0 && <Link prefetch={false} href={buildUrl(id, sp, { workType: 'document' })} style={chipStyle(workTypeFilter === 'document')}>Documents ({documents.length})</Link>}
             </div>
 
             <div style={{ display: 'flex', gap: '16px', fontSize: '13px', marginBottom: '12px' }}>
               <span style={{ color: 'var(--color-text-muted)' }}>Sort:</span>
-              <Link href={buildUrl(id, sp, { sort: undefined })} style={sortStyle(sortParam === 'newest')}>Date (Newest)</Link>
-              <Link href={buildUrl(id, sp, { sort: 'most-cited' })} style={sortStyle(sortParam === 'most-cited')}>Most Cited</Link>
+              <Link prefetch={false} href={buildUrl(id, sp, { sort: undefined })} style={sortStyle(sortParam === 'newest')}>Date (Newest)</Link>
+              <Link prefetch={false} href={buildUrl(id, sp, { sort: 'most-cited' })} style={sortStyle(sortParam === 'most-cited')}>Most Cited</Link>
             </div>
 
             <div className="result-list">

@@ -392,7 +392,7 @@ export default async function NeighborhoodDetail({ params }: { params: Promise<{
                 background: GRAPH_COLORS[type] || '#999', display: 'inline-block',
               }} />
               {BROWSE_MAP[type] ? (
-                <Link href={`${BROWSE_MAP[type]}${BROWSE_MAP[type].includes('?') ? '&' : '?'}neighborhood=${id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+                <Link prefetch={false} href={`${BROWSE_MAP[type]}${BROWSE_MAP[type].includes('?') ? '&' : '?'}neighborhood=${id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
                   {ENTITY_TYPE_LABELS[type] || type} ({members.length}) &rarr;
                 </Link>
               ) : (

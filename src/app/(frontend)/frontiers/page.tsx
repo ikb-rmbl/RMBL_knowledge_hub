@@ -450,12 +450,12 @@ export default async function FrontiersPage({
           <div className="filter-group">
             <h2 className="filter-label">View</h2>
             <label>
-              <Link href={buildUrl({ legacy: undefined })} style={!showLegacy ? activeStyle : inactiveStyle}>
+              <Link prefetch={false} href={buildUrl({ legacy: undefined })} style={!showLegacy ? activeStyle : inactiveStyle}>
                 Grounded only{!showLegacy ? ` (${total})` : ''}
               </Link>
             </label>
             <label>
-              <Link href={buildUrl({ legacy: 'show' })} style={showLegacy ? activeStyle : inactiveStyle}>
+              <Link prefetch={false} href={buildUrl({ legacy: 'show' })} style={showLegacy ? activeStyle : inactiveStyle}>
                 Include legacy{showLegacy ? ` (${total})` : ` (+${legacy_hidden})`}
               </Link>
             </label>
@@ -475,7 +475,7 @@ export default async function FrontiersPage({
               .filter((opt) => showLegacy || opt.value !== 'leverage')
               .map((opt) => (
                 <label key={opt.value}>
-                  <Link href={buildUrl({ sort: opt.value })} style={sort === opt.value ? activeStyle : inactiveStyle}>
+                  <Link prefetch={false} href={buildUrl({ sort: opt.value })} style={sort === opt.value ? activeStyle : inactiveStyle}>
                     {opt.label}
                   </Link>
                 </label>
@@ -490,13 +490,13 @@ export default async function FrontiersPage({
             <div className="filter-group">
               <h2 className="filter-label">Basic ↔ Applied</h2>
               <label>
-                <Link href={buildUrl({ mgmt: undefined })} style={!mgmtFilter ? activeStyle : inactiveStyle}>
+                <Link prefetch={false} href={buildUrl({ mgmt: undefined })} style={!mgmtFilter ? activeStyle : inactiveStyle}>
                   All ({total})
                 </Link>
               </label>
               {MGMT_OPTIONS.filter((opt) => (counts[opt.value] || 0) > 0).map((opt) => (
                 <label key={opt.value}>
-                  <Link href={buildUrl({ mgmt: opt.value })} style={mgmtFilter === opt.value ? activeStyle : inactiveStyle}>
+                  <Link prefetch={false} href={buildUrl({ mgmt: opt.value })} style={mgmtFilter === opt.value ? activeStyle : inactiveStyle}>
                     {opt.label} ({counts[opt.value]})
                   </Link>
                 </label>
@@ -507,13 +507,13 @@ export default async function FrontiersPage({
           <div className="filter-group">
             <h2 className="filter-label">Focused ↔ Cross-cutting</h2>
             <label>
-              <Link href={buildUrl({ reach: undefined })} style={!reachFilter ? activeStyle : inactiveStyle}>
+              <Link prefetch={false} href={buildUrl({ reach: undefined })} style={!reachFilter ? activeStyle : inactiveStyle}>
                 All ({total})
               </Link>
             </label>
             {REACH_OPTIONS.filter((opt) => (counts[opt.value] || 0) > 0).map((opt) => (
               <label key={opt.value}>
-                <Link href={buildUrl({ reach: opt.value })} style={reachFilter === opt.value ? activeStyle : inactiveStyle}>
+                <Link prefetch={false} href={buildUrl({ reach: opt.value })} style={reachFilter === opt.value ? activeStyle : inactiveStyle}>
                   {opt.label} ({counts[opt.value]})
                 </Link>
               </label>
@@ -523,13 +523,13 @@ export default async function FrontiersPage({
           <div className="filter-group">
             <h2 className="filter-label">Research domain</h2>
             <label>
-              <Link href={buildUrl({ topic: undefined })} style={!topicFilter ? activeStyle : inactiveStyle}>
+              <Link prefetch={false} href={buildUrl({ topic: undefined })} style={!topicFilter ? activeStyle : inactiveStyle}>
                 All ({total})
               </Link>
             </label>
             {topicRows.map((t: any) => (
               <label key={t.id}>
-                <Link href={buildUrl({ topic: String(t.id) })} style={topicFilter === t.id ? activeStyle : inactiveStyle}>
+                <Link prefetch={false} href={buildUrl({ topic: String(t.id) })} style={topicFilter === t.id ? activeStyle : inactiveStyle}>
                   {t.name} ({t.n})
                 </Link>
               </label>

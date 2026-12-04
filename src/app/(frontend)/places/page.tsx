@@ -150,8 +150,8 @@ export default async function PlacesPage({ searchParams }: { searchParams: Promi
         </form>
 
         <div style={{ display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
-          <Link href={buildUrl({ show: undefined, page: '1' })} style={chipStyle(!showAll)}>Referenced ({ref_count})</Link>
-          <Link href={buildUrl({ show: 'all', page: '1' })} style={chipStyle(showAll)}>All ({all_count})</Link>
+          <Link prefetch={false} href={buildUrl({ show: undefined, page: '1' })} style={chipStyle(!showAll)}>Referenced ({ref_count})</Link>
+          <Link prefetch={false} href={buildUrl({ show: 'all', page: '1' })} style={chipStyle(showAll)}>All ({all_count})</Link>
           <Link href="/explore/map" style={{ ...chipStyle(false), marginLeft: 'auto', background: 'var(--color-accent)', color: '#fff' }}>Explore Places Map</Link>
           <Link href="/explore/places" style={{ ...chipStyle(false), background: 'var(--color-accent)', color: '#fff' }}>Explore Places Graph</Link>
         </div>
@@ -164,22 +164,22 @@ export default async function PlacesPage({ searchParams }: { searchParams: Promi
           <div className="filter-group">
             <h2 className="filter-label">Sort By</h2>
             {SORT_OPTIONS.map((opt) => (
-              <label key={opt.value}><Link href={buildUrl({ sort: opt.value, page: '1' })} style={sortParam === opt.value ? activeStyle : inactiveStyle}>{opt.label}</Link></label>
+              <label key={opt.value}><Link prefetch={false} href={buildUrl({ sort: opt.value, page: '1' })} style={sortParam === opt.value ? activeStyle : inactiveStyle}>{opt.label}</Link></label>
             ))}
           </div>
 
           <div className="filter-group">
             <h2 className="filter-label">Place Type</h2>
-            <label><Link href={buildUrl({ type: undefined, page: '1' })} style={!typeFilter ? activeStyle : inactiveStyle}>All Types</Link></label>
+            <label><Link prefetch={false} href={buildUrl({ type: undefined, page: '1' })} style={!typeFilter ? activeStyle : inactiveStyle}>All Types</Link></label>
             {typeCounts.map((tc: any) => (
-              <label key={tc.place_type}><Link href={buildUrl({ type: tc.place_type, page: '1' })} style={typeFilter === tc.place_type ? activeStyle : inactiveStyle}>{tc.place_type.replace(/_/g, ' ')} ({tc.cnt})</Link></label>
+              <label key={tc.place_type}><Link prefetch={false} href={buildUrl({ type: tc.place_type, page: '1' })} style={typeFilter === tc.place_type ? activeStyle : inactiveStyle}>{tc.place_type.replace(/_/g, ' ')} ({tc.cnt})</Link></label>
             ))}
           </div>
 
           <div className="filter-group">
             <h2 className="filter-label">Show</h2>
-            <label><Link href={buildUrl({ show: undefined, page: '1' })} style={!showAll ? activeStyle : inactiveStyle}>Referenced only</Link></label>
-            <label><Link href={buildUrl({ show: 'all', page: '1' })} style={showAll ? activeStyle : inactiveStyle}>All (inc. GNIS seeds)</Link></label>
+            <label><Link prefetch={false} href={buildUrl({ show: undefined, page: '1' })} style={!showAll ? activeStyle : inactiveStyle}>Referenced only</Link></label>
+            <label><Link prefetch={false} href={buildUrl({ show: 'all', page: '1' })} style={showAll ? activeStyle : inactiveStyle}>All (inc. GNIS seeds)</Link></label>
           </div>
         </aside>
 
@@ -209,9 +209,9 @@ export default async function PlacesPage({ searchParams }: { searchParams: Promi
 
         {totalPages > 1 && (
           <div className="pagination">
-            {page > 1 && <Link href={buildUrl({ page: String(page - 1) })}>Previous</Link>}
+            {page > 1 && <Link prefetch={false} href={buildUrl({ page: String(page - 1) })}>Previous</Link>}
             <span>Page {page} of {totalPages}</span>
-            {page < totalPages && <Link href={buildUrl({ page: String(page + 1) })}>Next</Link>}
+            {page < totalPages && <Link prefetch={false} href={buildUrl({ page: String(page + 1) })}>Next</Link>}
           </div>
         )}
       </div>
