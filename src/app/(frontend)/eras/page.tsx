@@ -200,6 +200,7 @@ export default async function ErasPage({
             {SORT_OPTIONS.map((opt) => (
               <label key={opt.value}>
                 <Link
+                  prefetch={false}
                   href={buildUrl({ sort, show }, { sort: opt.value })}
                   style={sort === opt.value ? activeStyle : inactiveStyle}
                 >
@@ -214,6 +215,7 @@ export default async function ErasPage({
             {SHOW_OPTIONS.map((opt) => (
               <label key={opt.value}>
                 <Link
+                  prefetch={false}
                   href={buildUrl({ sort, show }, { show: opt.value })}
                   style={show === opt.value ? activeStyle : inactiveStyle}
                 >

@@ -149,11 +149,11 @@ export default async function SpeciesPage({ searchParams }: { searchParams: Prom
         </form>
 
         <div style={{ display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
-          <Link href={buildUrl({ kingdom: undefined, page: '1' })} style={chipStyle(!kingdomFilter)}>All ({total.toLocaleString()})</Link>
+          <Link prefetch={false} href={buildUrl({ kingdom: undefined, page: '1' })} style={chipStyle(!kingdomFilter)}>All ({total.toLocaleString()})</Link>
           {kingdomCounts.filter((k: any) => k.cnt >= 10).map((k: any) => (
-            <Link key={k.kingdom} href={buildUrl({ kingdom: k.kingdom, page: '1' })} style={chipStyle(kingdomFilter === k.kingdom)}>{k.kingdom} ({k.cnt})</Link>
+            <Link prefetch={false} key={k.kingdom} href={buildUrl({ kingdom: k.kingdom, page: '1' })} style={chipStyle(kingdomFilter === k.kingdom)}>{k.kingdom} ({k.cnt})</Link>
           ))}
-          <Link href={buildUrl({ checklist: checklistFilter ? undefined : 'yes', page: '1' })} style={chipStyle(checklistFilter)}
+          <Link prefetch={false} href={buildUrl({ checklist: checklistFilter ? undefined : 'yes', page: '1' })} style={chipStyle(checklistFilter)}
                 title="Species named on a historical RMBL checklist or identification key (birds, plants, mammals, butterflies, mushrooms, amphibians and reptiles, stoneflies)">
             On RMBL checklists &amp; keys{checklistCount ? ` (${checklistCount.toLocaleString()})` : ''}
           </Link>
@@ -170,7 +170,7 @@ export default async function SpeciesPage({ searchParams }: { searchParams: Prom
             <h2 className="filter-label">Sort By</h2>
             {SORT_OPTIONS.map((opt) => (
               <label key={opt.value}>
-                <Link href={buildUrl({ sort: opt.value, page: '1' })}
+                <Link prefetch={false} href={buildUrl({ sort: opt.value, page: '1' })}
                   style={sortParam === opt.value ? activeStyle : inactiveStyle}>
                   {opt.label}
                 </Link>
@@ -180,17 +180,17 @@ export default async function SpeciesPage({ searchParams }: { searchParams: Prom
 
           <div className="filter-group">
             <h2 className="filter-label">Kingdom</h2>
-            <label><Link href={buildUrl({ kingdom: undefined, page: '1' })} style={!kingdomFilter ? activeStyle : inactiveStyle}>All</Link></label>
+            <label><Link prefetch={false} href={buildUrl({ kingdom: undefined, page: '1' })} style={!kingdomFilter ? activeStyle : inactiveStyle}>All</Link></label>
             {KINGDOM_OPTIONS.map((k) => (
-              <label key={k}><Link href={buildUrl({ kingdom: k, page: '1' })} style={kingdomFilter === k ? activeStyle : inactiveStyle}>{k}</Link></label>
+              <label key={k}><Link prefetch={false} href={buildUrl({ kingdom: k, page: '1' })} style={kingdomFilter === k ? activeStyle : inactiveStyle}>{k}</Link></label>
             ))}
           </div>
 
           <div className="filter-group">
             <h2 className="filter-label">Family</h2>
-            <label><Link href={buildUrl({ family: undefined, page: '1' })} style={!familyFilter ? activeStyle : inactiveStyle}>All</Link></label>
+            <label><Link prefetch={false} href={buildUrl({ family: undefined, page: '1' })} style={!familyFilter ? activeStyle : inactiveStyle}>All</Link></label>
             {families.map((f: any) => (
-              <label key={f.family}><Link href={buildUrl({ family: f.family, page: '1' })} style={familyFilter === f.family ? activeStyle : inactiveStyle}>{f.family} ({f.cnt})</Link></label>
+              <label key={f.family}><Link prefetch={false} href={buildUrl({ family: f.family, page: '1' })} style={familyFilter === f.family ? activeStyle : inactiveStyle}>{f.family} ({f.cnt})</Link></label>
             ))}
           </div>
         </aside>
@@ -226,9 +226,9 @@ export default async function SpeciesPage({ searchParams }: { searchParams: Prom
 
         {totalPages > 1 && (
           <div className="pagination">
-            {page > 1 && <Link href={buildUrl({ page: String(page - 1) })}>Previous</Link>}
+            {page > 1 && <Link prefetch={false} href={buildUrl({ page: String(page - 1) })}>Previous</Link>}
             <span>Page {page} of {totalPages}</span>
-            {page < totalPages && <Link href={buildUrl({ page: String(page + 1) })}>Next</Link>}
+            {page < totalPages && <Link prefetch={false} href={buildUrl({ page: String(page + 1) })}>Next</Link>}
           </div>
         )}
       </div>

@@ -198,7 +198,7 @@ export default async function DatasetDetail({ params }: { params: Promise<{ id: 
             {tags.map((tag: string, i: number) => (
               <span key={i}>
                 {i > 0 && ', '}
-                <Link href={`/search?topic=${encodeURIComponent(tag)}`}>{tag}</Link>
+                <Link prefetch={false} href={`/search?topic=${encodeURIComponent(tag)}`}>{tag}</Link>
               </span>
             ))}
           </div>

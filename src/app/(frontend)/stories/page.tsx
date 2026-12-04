@@ -134,9 +134,9 @@ export default async function StoriesPage({ searchParams }: { searchParams: Prom
         </form>
 
         <div style={{ display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap' }}>
-          <Link href={buildUrl({ type: undefined, page: undefined })} style={chipStyle(!typeFilter)}>All</Link>
+          <Link prefetch={false} href={buildUrl({ type: undefined, page: undefined })} style={chipStyle(!typeFilter)}>All</Link>
           {typeCounts.map((tc: any) => (
-            <Link key={tc.story_type} href={buildUrl({ type: tc.story_type, page: undefined })} style={chipStyle(typeFilter === tc.story_type)}>
+            <Link prefetch={false} key={tc.story_type} href={buildUrl({ type: tc.story_type, page: undefined })} style={chipStyle(typeFilter === tc.story_type)}>
               {STORY_TYPE_LABELS[tc.story_type] || tc.story_type} ({tc.cnt})
             </Link>
           ))}
@@ -153,7 +153,7 @@ export default async function StoriesPage({ searchParams }: { searchParams: Prom
             <h2 className="filter-label">Sort By</h2>
             {SORT_OPTIONS.map((opt) => (
               <label key={opt.value}>
-                <Link href={buildUrl({ sort: opt.value, page: undefined })} style={sortParam === opt.value ? activeStyle : inactiveStyle}>
+                <Link prefetch={false} href={buildUrl({ sort: opt.value, page: undefined })} style={sortParam === opt.value ? activeStyle : inactiveStyle}>
                   {opt.label}
                 </Link>
               </label>
@@ -177,7 +177,7 @@ export default async function StoriesPage({ searchParams }: { searchParams: Prom
                 <button type="submit" style={{ padding: '4px 10px', fontSize: '12px', background: 'var(--accent)', color: '#fff', border: 'none', borderRadius: 'var(--radius)', cursor: 'pointer' }}>Go</button>
               </div>
               {(yearFrom || yearTo) && (
-                <Link href={buildUrl({ yearFrom: undefined, yearTo: undefined, page: undefined })} style={{ fontSize: '12px', color: 'var(--accent)' }}>
+                <Link prefetch={false} href={buildUrl({ yearFrom: undefined, yearTo: undefined, page: undefined })} style={{ fontSize: '12px', color: 'var(--accent)' }}>
                   Clear date filter
                 </Link>
               )}
@@ -186,10 +186,10 @@ export default async function StoriesPage({ searchParams }: { searchParams: Prom
 
           <div className="filter-group">
             <h2 className="filter-label">Story Type</h2>
-            <label><Link href={buildUrl({ type: undefined, page: undefined })} style={!typeFilter ? activeStyle : inactiveStyle}>All types</Link></label>
+            <label><Link prefetch={false} href={buildUrl({ type: undefined, page: undefined })} style={!typeFilter ? activeStyle : inactiveStyle}>All types</Link></label>
             {typeCounts.map((tc: any) => (
               <label key={tc.story_type}>
-                <Link href={buildUrl({ type: tc.story_type, page: undefined })} style={typeFilter === tc.story_type ? activeStyle : inactiveStyle}>
+                <Link prefetch={false} href={buildUrl({ type: tc.story_type, page: undefined })} style={typeFilter === tc.story_type ? activeStyle : inactiveStyle}>
                   {STORY_TYPE_LABELS[tc.story_type] || tc.story_type} ({tc.cnt})
                 </Link>
               </label>
@@ -200,7 +200,7 @@ export default async function StoriesPage({ searchParams }: { searchParams: Prom
             <h2 className="filter-label">By Decade</h2>
             {decadeCounts.map((dc: any) => (
               <label key={dc.decade}>
-                <Link href={buildUrl({ yearFrom: String(dc.decade), yearTo: String(dc.decade + 9), page: undefined })} style={yearFrom === dc.decade ? activeStyle : inactiveStyle}>
+                <Link prefetch={false} href={buildUrl({ yearFrom: String(dc.decade), yearTo: String(dc.decade + 9), page: undefined })} style={yearFrom === dc.decade ? activeStyle : inactiveStyle}>
                   {dc.decade}s ({dc.cnt})
                 </Link>
               </label>
@@ -229,9 +229,9 @@ export default async function StoriesPage({ searchParams }: { searchParams: Prom
 
           {totalPages > 1 && (
             <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', marginTop: '16px' }}>
-              {page > 1 && <Link href={buildUrl({ page: String(page - 1) })} style={{ padding: '6px 12px', fontSize: '13px' }}>&larr; Previous</Link>}
+              {page > 1 && <Link prefetch={false} href={buildUrl({ page: String(page - 1) })} style={{ padding: '6px 12px', fontSize: '13px' }}>&larr; Previous</Link>}
               <span style={{ padding: '6px 12px', fontSize: '13px', color: 'var(--fg-3)' }}>Page {page} of {totalPages}</span>
-              {page < totalPages && <Link href={buildUrl({ page: String(page + 1) })} style={{ padding: '6px 12px', fontSize: '13px' }}>Next &rarr;</Link>}
+              {page < totalPages && <Link prefetch={false} href={buildUrl({ page: String(page + 1) })} style={{ padding: '6px 12px', fontSize: '13px' }}>Next &rarr;</Link>}
             </div>
           )}
         </div>

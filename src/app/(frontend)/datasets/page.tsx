@@ -139,7 +139,7 @@ export default async function DatasetsBrowse({ searchParams }: { searchParams: P
       <h2 className="filter-label">{label}</h2>
       {rows.map((r) => (
         <label key={r.id} style={{ display: 'block' }}>
-          <Link href={buildUrl(params, { [key]: params[key] === String(r.id) ? undefined : String(r.id), page: undefined })}
+          <Link prefetch={false} href={buildUrl(params, { [key]: params[key] === String(r.id) ? undefined : String(r.id), page: undefined })}
                 style={{ ...facetLink(params[key] === String(r.id)), fontStyle: italic ? 'italic' : undefined }}>
             {r.name} ({r.n})
           </Link>
@@ -177,16 +177,16 @@ export default async function DatasetsBrowse({ searchParams }: { searchParams: P
         </form>
 
         <div style={{ display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap' }}>
-          <Link href={buildUrl(params, { longterm: params.longterm === '1' ? undefined : '1', page: undefined })} style={chip(params.longterm === '1')}>
+          <Link prefetch={false} href={buildUrl(params, { longterm: params.longterm === '1' ? undefined : '1', page: undefined })} style={chip(params.longterm === '1')}>
             Long-term records (10+ yrs)
           </Link>
-          <Link href={buildUrl(params, { ongoing: params.ongoing === '1' ? undefined : '1', page: undefined })} style={chip(params.ongoing === '1')}>
+          <Link prefetch={false} href={buildUrl(params, { ongoing: params.ongoing === '1' ? undefined : '1', page: undefined })} style={chip(params.ongoing === '1')}>
             Ongoing collection
           </Link>
-          <Link href={buildUrl(params, { haspub: params.haspub === '1' ? undefined : '1', page: undefined })} style={chip(params.haspub === '1')}>
+          <Link prefetch={false} href={buildUrl(params, { haspub: params.haspub === '1' ? undefined : '1', page: undefined })} style={chip(params.haspub === '1')}>
             Has companion publication
           </Link>
-          <Link href={buildUrl(params, { download: params.download === '1' ? undefined : '1', page: undefined })} style={chip(params.download === '1')}>
+          <Link prefetch={false} href={buildUrl(params, { download: params.download === '1' ? undefined : '1', page: undefined })} style={chip(params.download === '1')}>
             Direct download
           </Link>
           <Link href="/explore/datasets" style={{ marginLeft: 'auto', padding: '6px 14px', fontSize: '12px', borderRadius: 'var(--radius-sm)', background: 'var(--color-accent)', color: '#fff', textDecoration: 'none' }}>Explore Dataset Graph</Link>
@@ -203,7 +203,7 @@ export default async function DatasetsBrowse({ searchParams }: { searchParams: P
             <h2 className="filter-label">Sort By</h2>
             {SORT_OPTIONS.map((o) => (
               <label key={o.value} style={{ display: 'block' }}>
-                <Link href={buildUrl(params, { sort: o.value === 'newest' ? undefined : o.value, page: undefined })} style={facetLink(sort === o.value)}>
+                <Link prefetch={false} href={buildUrl(params, { sort: o.value === 'newest' ? undefined : o.value, page: undefined })} style={facetLink(sort === o.value)}>
                   {o.label}
                 </Link>
               </label>
@@ -237,7 +237,7 @@ export default async function DatasetsBrowse({ searchParams }: { searchParams: P
               <h2 className="filter-label">Sampling Frequency</h2>
               {freqFacet.map((r: any) => (
                 <label key={r.v} style={{ display: 'block' }}>
-                  <Link href={buildUrl(params, { freq: params.freq === r.v ? undefined : r.v, page: undefined })} style={facetLink(params.freq === r.v)}>
+                  <Link prefetch={false} href={buildUrl(params, { freq: params.freq === r.v ? undefined : r.v, page: undefined })} style={facetLink(params.freq === r.v)}>
                     {r.v} ({r.n})
                   </Link>
                 </label>
@@ -250,7 +250,7 @@ export default async function DatasetsBrowse({ searchParams }: { searchParams: P
               <h2 className="filter-label">Variables</h2>
               {variableFacet.map((r: any) => (
                 <label key={r.v} style={{ display: 'block' }}>
-                  <Link href={buildUrl(params, { variable: params.variable === r.v ? undefined : r.v, page: undefined })} style={facetLink(params.variable === r.v)}>
+                  <Link prefetch={false} href={buildUrl(params, { variable: params.variable === r.v ? undefined : r.v, page: undefined })} style={facetLink(params.variable === r.v)}>
                     {r.v} ({r.n})
                   </Link>
                 </label>
@@ -264,7 +264,7 @@ export default async function DatasetsBrowse({ searchParams }: { searchParams: P
               <h2 className="filter-label">Keywords</h2>
               {keywordFacet.map((r: any) => (
                 <label key={r.v} style={{ display: 'block' }}>
-                  <Link href={buildUrl(params, { keyword: params.keyword === r.v ? undefined : r.v, page: undefined })} style={facetLink(params.keyword === r.v)}>
+                  <Link prefetch={false} href={buildUrl(params, { keyword: params.keyword === r.v ? undefined : r.v, page: undefined })} style={facetLink(params.keyword === r.v)}>
                     {r.v} ({r.n})
                   </Link>
                 </label>
@@ -277,7 +277,7 @@ export default async function DatasetsBrowse({ searchParams }: { searchParams: P
               <h2 className="filter-label">Format</h2>
               {formatFacet.map((r: any) => (
                 <label key={r.v} style={{ display: 'block' }}>
-                  <Link href={buildUrl(params, { format: params.format === r.v ? undefined : r.v, page: undefined })} style={facetLink(params.format === r.v)}>
+                  <Link prefetch={false} href={buildUrl(params, { format: params.format === r.v ? undefined : r.v, page: undefined })} style={facetLink(params.format === r.v)}>
                     {r.v} ({r.n})
                   </Link>
                 </label>
@@ -289,7 +289,7 @@ export default async function DatasetsBrowse({ searchParams }: { searchParams: P
             <h2 className="filter-label">License</h2>
             {licenseFacet.map((r: any) => (
               <label key={r.v} style={{ display: 'block' }}>
-                <Link href={buildUrl(params, { license: params.license === r.v ? undefined : r.v, page: undefined })} style={facetLink(params.license === r.v)}>
+                <Link prefetch={false} href={buildUrl(params, { license: params.license === r.v ? undefined : r.v, page: undefined })} style={facetLink(params.license === r.v)}>
                   {LICENSE_LABELS[r.v] ?? r.v} ({r.n})
                 </Link>
               </label>
@@ -300,7 +300,7 @@ export default async function DatasetsBrowse({ searchParams }: { searchParams: P
             <h2 className="filter-label">Repository</h2>
             {repoFacet.map((r: any) => (
               <label key={r.v} style={{ display: 'block' }}>
-                <Link href={buildUrl(params, { repo: params.repo === r.v ? undefined : r.v, page: undefined })} style={facetLink(params.repo === r.v)}>
+                <Link prefetch={false} href={buildUrl(params, { repo: params.repo === r.v ? undefined : r.v, page: undefined })} style={facetLink(params.repo === r.v)}>
                   {REPO_LABELS[r.v] ?? r.v} ({r.n})
                 </Link>
               </label>
@@ -341,9 +341,9 @@ export default async function DatasetsBrowse({ searchParams }: { searchParams: P
 
           {totalPages > 1 && (
             <div style={{ display: 'flex', gap: '12px', marginTop: '18px', fontSize: '14px' }}>
-              {page > 1 && <Link href={buildUrl(params, { page: String(page - 1) })}>&larr; Previous</Link>}
+              {page > 1 && <Link prefetch={false} href={buildUrl(params, { page: String(page - 1) })}>&larr; Previous</Link>}
               <span style={{ color: 'var(--color-text-muted)' }}>Page {page} of {totalPages}</span>
-              {page < totalPages && <Link href={buildUrl(params, { page: String(page + 1) })}>Next &rarr;</Link>}
+              {page < totalPages && <Link prefetch={false} href={buildUrl(params, { page: String(page + 1) })}>Next &rarr;</Link>}
             </div>
           )}
         </div>

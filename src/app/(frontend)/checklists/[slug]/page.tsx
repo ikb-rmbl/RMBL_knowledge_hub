@@ -146,9 +146,9 @@ export default async function ChecklistDetail({ params, searchParams }: {
       {editions.length > 1 && (
         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', margin: '12px 0' }}>
           {editions.map((e) => (
-            <Link key={e.id} href={`/checklists/${slug}?edition=${e.id}`} style={chip(!showChanges && e.id === edition.id)}>{e.label}</Link>
+            <Link prefetch={false} key={e.id} href={`/checklists/${slug}?edition=${e.id}`} style={chip(!showChanges && e.id === edition.id)}>{e.label}</Link>
           ))}
-          <Link href={`/checklists/${slug}?view=changes`} style={chip(showChanges)}>
+          <Link prefetch={false} href={`/checklists/${slug}?view=changes`} style={chip(showChanges)}>
             What changed: {editions[0].label} → {editions[editions.length - 1].label}
           </Link>
         </div>

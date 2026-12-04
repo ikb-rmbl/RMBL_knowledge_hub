@@ -201,6 +201,7 @@ export default async function FuturesBrowse({
             {SORT_OPTIONS.map((opt) => (
               <label key={opt.value}>
                 <Link
+                  prefetch={false}
                   href={buildUrl(current, { sort: opt.value === 'tail' ? undefined : opt.value })}
                   style={sortKey === opt.value ? activeStyle : inactiveStyle}
                 >
@@ -214,6 +215,7 @@ export default async function FuturesBrowse({
             <h2 className="filter-label">Tail</h2>
             <label>
               <Link
+                prefetch={false}
                 href={buildUrl(current, { tail: undefined })}
                 style={!tailFilter ? activeStyle : inactiveStyle}
               >
@@ -223,6 +225,7 @@ export default async function FuturesBrowse({
             {(['central', 'upside', 'downside'] as const).map((t) => (
               <label key={t}>
                 <Link
+                  prefetch={false}
                   href={buildUrl(current, { tail: t })}
                   style={tailFilter === t ? activeStyle : inactiveStyle}
                 >
@@ -236,6 +239,7 @@ export default async function FuturesBrowse({
             <h2 className="filter-label">Set</h2>
             <label>
               <Link
+                prefetch={false}
                 href={buildUrl(current, { set: undefined })}
                 style={!setFilter ? activeStyle : inactiveStyle}
               >
@@ -245,6 +249,7 @@ export default async function FuturesBrowse({
             {setEntries.map((s) => (
               <label key={s.set_id}>
                 <Link
+                  prefetch={false}
                   href={buildUrl(current, { set: s.set_id })}
                   style={setFilter === s.set_id ? activeStyle : inactiveStyle}
                 >

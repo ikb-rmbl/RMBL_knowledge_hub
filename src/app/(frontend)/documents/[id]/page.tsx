@@ -203,7 +203,7 @@ export default async function DocumentDetail({ params }: { params: Promise<{ id:
             {categories.map((c: string, i: number) => (
               <span key={i}>
                 {i > 0 && ', '}
-                <Link href={`/search?topic=${encodeURIComponent(c)}`}>{c}</Link>
+                <Link prefetch={false} href={`/search?topic=${encodeURIComponent(c)}`}>{c}</Link>
               </span>
             ))}
           </div>
