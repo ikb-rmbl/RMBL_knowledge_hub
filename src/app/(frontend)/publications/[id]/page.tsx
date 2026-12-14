@@ -15,6 +15,7 @@ import FlagButton from '../../components/FlagButton'
 import CitationActions from '../../components/CitationActions'
 import { publicationToAPA } from '../../api/v1/lib/citation-format'
 import { richTitle } from '../../lib/rich-title'
+import { scholarMetaTags } from '../../lib/scholar-meta'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,11 +24,14 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const payload = await getPayload({ config })
   try {
     const pub = await payload.findByID({ collection: 'publications', id, depth: 0 })
-    const desc = pub.abstract ? String(pub.abstract).slice(0, 200) : `Publication from the RMBL Knowledge Commons`
+    const base = pub.abstract ? String(pub.abstract).slice(0, 200) : `Publication from the RMBL Knowledge Commons`
+    // Search-result snippets should carry the status too, not just the page.
+    const desc = pub.publicationType === 'student_paper' ? `Student paper, not peer reviewed. ${base}` : base
     return {
       title: `${pub.title} — RMBL Knowledge Commons`,
       description: desc,
       openGraph: { title: String(pub.title), description: desc, url: `https://rmblknowledgecommons.org/publications/${id}` },
+      other: scholarMetaTags(pub),
     }
   } catch {
     return { title: 'Publication — RMBL Knowledge Commons' }
@@ -155,6 +159,15 @@ export default async function PublicationDetail({ params }: { params: Promise<{ 
           })}
         />
       </div>
+
+      {pub.publicationType === 'student_paper' && (
+        <div className="detail-notice" role="note">
+          <strong>Student paper — not peer reviewed.</strong>{' '}
+          This is a report from a student research project at the Rocky Mountain Biological
+          Laboratory. It has not been through journal peer review, and its methods and findings
+          should be read as preliminary. If the work was later published, cite the published version.
+        </div>
+      )}
 
       {SHOW_PROJECT_LINKS && await (async () => {
         const { rows: projects } = await getDb().query(

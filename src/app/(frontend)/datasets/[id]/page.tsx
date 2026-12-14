@@ -101,7 +101,10 @@ export default async function DatasetDetail({ params }: { params: Promise<{ id: 
         &larr; Back to Datasets
       </Link>
 
-      <span className="badge badge-dataset">Dataset</span>
+      <JsonLd data={datasetJsonLd(dataset)} />
+      <span className="badge badge-dataset">
+        {({ software: 'Software', collection: 'Data Collection', service: 'Data Service', other: 'Research Output' } as Record<string, string>)[dataset.resourceType] || 'Dataset'}
+      </span>
       <h1>{richTitle(dataset.title)}</h1>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', alignItems: 'center', margin: '4px 0 14px' }}>
         <FlagButton collection="datasets" itemId={parseInt(id)} />
