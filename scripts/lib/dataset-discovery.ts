@@ -96,6 +96,20 @@ export function saveDiscoveredDatasets(source: string, datasets: NormalizedDatas
 }
 
 /**
+ * DataCite resourceTypeGeneral → our resource_type enum. Non-dataset types
+ * used to collapse to 'other', which hid archived code releases among the
+ * datasets; keep the distinction DataCite already makes.
+ */
+export function mapDataciteResourceType(general: string | null | undefined): string {
+  const g = (general || 'Dataset').toLowerCase().replace(/[^a-z]/g, '')
+  if (g === 'dataset') return 'dataset'
+  if (g === 'software' || g === 'computationalnotebook' || g === 'workflow') return 'software'
+  if (g === 'collection') return 'collection'
+  if (g === 'service') return 'service'
+  return 'other'
+}
+
+/**
  * Common license normalization.
  */
 export function normalizeLicense(raw: string | null | undefined): string | null {
