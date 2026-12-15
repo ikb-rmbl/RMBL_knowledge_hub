@@ -1,0 +1,204 @@
+{
+  "description": "Hand-collected items waiting for the year-end discovery + ingest run. Read by scripts/ingest-curated-papers.ts --input=<this file> (item fields: scripts/lib/ingest-queue.ts). Checked absent from publications, documents and duplicate_tombstones on local and Neon (title trigram + DOI) on the 'checked' date; the script re-checks at run time. status: queued = ingest; hold = needs a decision first. rmblResearch absent = unreviewed. A PDF is attached only once pdfRightsBasis is set.",
+  "checked": "2026-12-15",
+  "sources": {
+    "2019-RMBL-pollination-papers": "https://rmbl.org/wp-content/uploads/2019/06/2019-RMBL-pollination-papers.pdf (David Inouye's EndNote export, current to May 2019; 252 citations, 238 already in the Commons)"
+  },
+  "items": [
+    {
+      "citation": "Macior, L. W. (1974). Pollination ecology of the Front Range of the Colorado Rocky Mountains. Melanderia (Washington State Entomological Society).",
+      "year": 1974,
+      "title": "Pollination ecology of the Front Range of the Colorado Rocky Mountains",
+      "doi": null,
+      "pdfSource": "https://rmbl.org/wp-content/uploads/2019/01/Macior1974Melanderia.pdf",
+      "pdfLocal": "scripts/output/pollination-list/pdfs/Macior1974Melanderia.pdf",
+      "status": "queued",
+      "notes": "Out of print. 65-page OCR'd scan by David Inouye incl. a few pages of his own analyses. Volume number not yet read off the scan. Front Range study, not RMBL research — set rmbl_research deliberately. PDF rights basis to be decided (rmbl.org hosts it).",
+      "journal": "Melanderia",
+      "publicationType": "article",
+      "authors": [
+        {
+          "family": "Macior",
+          "given": "Lazarus Walter"
+        }
+      ]
+    },
+    {
+      "citation": "Wright, A., Boyd, C. L., Bowers, M. D. and Scott, V. L. (2017). The Bumble Bees of Colorado: A Pictorial Identification and Information Guide. University of Colorado Museum of Natural History.",
+      "year": 2017,
+      "title": "The Bumble Bees of Colorado: A Pictorial Identification and Information Guide",
+      "doi": null,
+      "pdfSource": "https://rmbl.org/wp-content/uploads/2019/06/thebumblebeesofcolorado2017.pdf",
+      "pdfLocal": "scripts/output/pollination-list/pdfs/thebumblebeesofcolorado2017.pdf",
+      "status": "queued",
+      "notes": "Out of print. 71 pages, dated 2017-02-01. Statewide guide, not RMBL research — set rmbl_research deliberately. PDF rights basis to be decided (rmbl.org hosts it).",
+      "publicationType": "book",
+      "authors": [
+        {
+          "family": "Wright",
+          "given": "Abigail"
+        },
+        {
+          "family": "Boyd",
+          "given": "Crystal L."
+        },
+        {
+          "family": "Bowers",
+          "given": "M. Deane"
+        },
+        {
+          "family": "Scott",
+          "given": "Virginia L."
+        }
+      ]
+    },
+    {
+      "citation": "Boggs, C. L. and D. W. Inouye (2000). \"Weather-driven resource availability controls butterfly population dynamics.\" Abstracts of the 85th Annual Meeting, Ecological Society of America.",
+      "year": 2000,
+      "title": "Weather-driven resource availability controls butterfly population dynamics",
+      "doi": null,
+      "source": "2019-RMBL-pollination-papers",
+      "status": "hold",
+      "notes": "Conference abstract, no DOI. Decide whether abstracts belong."
+    },
+    {
+      "citation": "Galen, C. (1983). \"The effects of nectar thieving ants on seedset in floral scent morphs of Polemonium viscosum.\" Oikos 41: 245-249.",
+      "year": 1983,
+      "title": "The effects of nectar thieving ants on seedset in floral scent morphs of Polemonium viscosum",
+      "doi": "10.2307/3544271",
+      "source": "2019-RMBL-pollination-papers",
+      "status": "queued",
+      "notes": "",
+      "rmblResearch": "yes"
+    },
+    {
+      "citation": "Hainsworth, F. R., et al. (1984). \"Pollination and pre-dispersal seed predation: net effects on reproduction and inflorescence characteristics in Ipomopsis aggregata.\" Oecologia 63: 405-409.",
+      "year": 1984,
+      "title": "Pollination and pre-dispersal seed predation: net effects on reproduction and inflorescence characteristics in Ipomopsis aggregata",
+      "doi": "10.1007/bf00390673",
+      "source": "2019-RMBL-pollination-papers",
+      "status": "queued",
+      "notes": "",
+      "rmblResearch": "yes"
+    },
+    {
+      "citation": "Inouye, D. W. and F. E. Wielgolaski (2003). High altitude climates. Phenology: an Integrative Environmental Science. M. D. Schwartz. PO Box 17/3300 AA Dordrecht/Netherlands, Kluwer Academic Publ: 195-214.",
+      "year": 2003,
+      "title": "High altitude climates",
+      "doi": "10.1007/978-94-007-0632-3_13",
+      "source": "2019-RMBL-pollination-papers",
+      "status": "queued",
+      "notes": "",
+      "rmblResearch": "yes"
+    },
+    {
+      "citation": "Kearns, C. A. and D. W. Inouye (1993). \"Pistil-packing flies.\" Natural History 102: 30-37.",
+      "year": 1993,
+      "title": "Pistil-packing flies",
+      "doi": null,
+      "source": "2019-RMBL-pollination-papers",
+      "status": "queued",
+      "notes": "No DOI found on CrossRef; Natural History magazine article.",
+      "journal": "Natural History",
+      "publicationType": "article",
+      "rmblResearch": "yes",
+      "authors": [
+        {
+          "family": "Kearns",
+          "given": "Carol A."
+        },
+        {
+          "family": "Inouye",
+          "given": "David W."
+        }
+      ]
+    },
+    {
+      "citation": "Sardiñas, H. S. and C. Kremen (2015). \"Pollination services from field-scale agricultural diversification may be context- dependent.\" Agriculture, Ecosystems & Environment 207: 17-25.",
+      "year": 2015,
+      "title": "Pollination services from field-scale agricultural diversification may be context- dependent",
+      "doi": "10.1016/j.agee.2015.03.020",
+      "source": "2019-RMBL-pollination-papers",
+      "status": "hold",
+      "notes": "On the list but the title does not look like RMBL work (likely a stray in the EndNote file). Confirm before ingesting."
+    },
+    {
+      "citation": "Stout, J. C., et al. (2000). \"Nectar robbing, forager efficiency and seed set: Bumblebees foraging on the self incompatible plant Linaria vulgaris (Scrophulariaceae).\" Acta Oecologica International Journal of Ecology 21(4/5): 277-283.",
+      "year": 2000,
+      "title": "Nectar robbing, forager efficiency and seed set: Bumblebees foraging on the self incompatible plant Linaria vulgaris (Scrophulariaceae)",
+      "doi": "10.1016/s1146-609x(00)01085-7",
+      "source": "2019-RMBL-pollination-papers",
+      "status": "hold",
+      "notes": "On the list but the title does not look like RMBL work (likely a stray in the EndNote file). Confirm before ingesting."
+    },
+    {
+      "citation": "Tölke, E. D., et al. (2018). \"Osmophores and floral fragrance in Anacardium humile and Mangifera indica (Anacardiaceae): an overlooked secretory structure in Sapindales.\" AoB PLANTS 10(6): ply062-ply062.",
+      "year": 2018,
+      "title": "Osmophores and floral fragrance in Anacardium humile and Mangifera indica (Anacardiaceae): an overlooked secretory structure in Sapindales",
+      "doi": "10.1093/aobpla/ply062",
+      "source": "2019-RMBL-pollination-papers",
+      "status": "hold",
+      "notes": "On the list but the title does not look like RMBL work (likely a stray in the EndNote file). Confirm before ingesting."
+    },
+    {
+      "citation": "Wolf, L. L. and F. R. Hainsworth (1986). \"Information and hummingbird foraging at individual inflorescences of Ipomopsis aggregata.\" Oikos 46: 15-22.",
+      "year": 1986,
+      "title": "Information and hummingbird foraging at individual inflorescences of Ipomopsis aggregata",
+      "doi": "10.2307/3565374",
+      "source": "2019-RMBL-pollination-papers",
+      "status": "queued",
+      "notes": "",
+      "rmblResearch": "yes"
+    },
+    {
+      "citation": "Zimmerman, M. (1987). \"Reproduction in Polemonium: factors influencing outbreeding potential.\" Oecologia 72: 624- 632.",
+      "year": 1987,
+      "title": "Reproduction in Polemonium: factors influencing outbreeding potential",
+      "doi": "10.1007/bf00378992",
+      "source": "2019-RMBL-pollination-papers",
+      "status": "queued",
+      "notes": "",
+      "rmblResearch": "yes"
+    },
+    {
+      "citation": "Zimmerman, M. (1988). \"Pollination biology of montane plants: relationship between rate of nectar production and standing crop.\" American Midland Naturalist 120: 50-57.",
+      "year": 1988,
+      "title": "Pollination biology of montane plants: relationship between rate of nectar production and standing crop",
+      "doi": "10.2307/2425886",
+      "source": "2019-RMBL-pollination-papers",
+      "status": "queued",
+      "notes": "",
+      "rmblResearch": "yes"
+    },
+    {
+      "citation": "Zimmerman, M. and G. H. Pyke (1986). \"Reproduction in Polemonium: patterns and implications of floral nectar production and standing crops.\" American Journal of Botany 73: 1405-1415.",
+      "year": 1986,
+      "title": "Reproduction in Polemonium: patterns and implications of floral nectar production and standing crops",
+      "doi": "10.1002/j.1537-2197.1986.tb10886.x",
+      "source": "2019-RMBL-pollination-papers",
+      "status": "queued",
+      "notes": "",
+      "rmblResearch": "yes"
+    },
+    {
+      "citation": "Zimmerman, M. and G. H. Pyke (1988). \"Experimental manipulations of Polemonium foliosissimum: effects on subsequent nectar production, seed production and growth.\" Journal of Ecology 76: 777-789.",
+      "year": 1988,
+      "title": "Experimental manipulations of Polemonium foliosissimum: effects on subsequent nectar production, seed production and growth",
+      "doi": "10.2307/2260573",
+      "source": "2019-RMBL-pollination-papers",
+      "status": "queued",
+      "notes": "",
+      "rmblResearch": "yes"
+    },
+    {
+      "citation": "Zimmerman, M. and G. H. Pyke (1988). \"Reproduction in Polemonium: assessing the factors limiting seed set.\" American Naturalist 131: 732-738.",
+      "year": 1988,
+      "title": "Reproduction in Polemonium: assessing the factors limiting seed set",
+      "doi": "10.1086/284815",
+      "source": "2019-RMBL-pollination-papers",
+      "status": "queued",
+      "notes": "",
+      "rmblResearch": "yes"
+    }
+  ]
+}

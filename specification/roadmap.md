@@ -101,6 +101,7 @@ Living document. Near-term priorities first (added 2026-08-26, internal-metrics 
 ## Previously queued
 
 - **FR-notice tier-3 acquisition** — BLM ePlanning scrape → USFS R02/GMUG → USFWS ECOS (`specification/policy-corpus-acquisition/`).
+- **Year-end discovery + ingest run (~end of 2026)** — alongside the routine discovery pass, ingest the hand-collected queue with `npx tsx scripts/ingest-curated-papers.ts --input=scripts/data/year-end-ingest-queue-2026.json [--upload]` (two out-of-print pollination/bumble bee PDFs + papers from the 2019 RMBL pollination list missing from the Commons; `hold` items need a decision first). Before the run: decide the `hold` items, and set `pdfRightsBasis` (and `rmblResearch`) on the two PDFs — without a rights basis they load as metadata only. Then local, `--target=neon`, `generate-embeddings.ts`, and the author build.
 - **Entity extraction for 48 new SDP datasets** (`extract-dataset-entities.ts`, small LLM spend).
 - **Scripts cleanup queue** (2026-05-18 audit): extract `lib/llm-batch-runner`, generalize `lib/extraction-runner`, extract `lib/batch-insert`, tests for `build-authors` + `load-to-payload`.
 - **Templatization for peer institutions** — Layer 1 (config extraction) when ready.
