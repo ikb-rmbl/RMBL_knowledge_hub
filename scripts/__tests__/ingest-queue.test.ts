@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fillFromCrossref, needsCrossref, normalizeDoi, parseQueueFile, pdfServingKey } from '../lib/ingest-queue.js'
+import { fillFromCrossref, needsCrossref, normalizeDoi, parseQueueDocuments, parseQueueFile, pdfServingKey } from '../lib/ingest-queue.js'
 
 describe('parseQueueFile', () => {
   it('reads the curated list (bare array) as RMBL research, preferring CrossRef year/journal', () => {
@@ -88,5 +88,33 @@ describe('normalizeDoi', () => {
     expect(normalizeDoi('https://doi.org/10.2307/ABC')).toBe('10.2307/abc')
     expect(normalizeDoi('doi: 10.1/x')).toBe('10.1/x')
     expect(normalizeDoi('')).toBeNull()
+  })
+})
+
+describe('parseQueueDocuments', () => {
+  it('is empty for the curated list and for queues without documents', () => {
+    expect(parseQueueDocuments([{ title: 'A' }])).toEqual([])
+    expect(parseQueueDocuments({ items: [] })).toEqual([])
+  })
+
+  it('widens partial dates and holds non-queued documents', () => {
+    const docs = parseQueueDocuments({
+      documents: [
+        { title: 'ROD', sourceUrl: 'https://example.org/rod', date: '2012-04', documentType: 'record_of_decision' },
+        { title: 'EIS', sourceUrl: 'https://example.org/eis', date: 2012, status: 'hold' },
+        { title: 'Undated', sourceUrl: 'https://example.org/u' },
+      ],
+    })
+    expect(docs.map((d) => [d.date, d.ready])).toEqual([['2012-04-01', true], ['2012-01-01', false], [null, true]])
+  })
+
+  it('rejects a missing title, a non-http source, a bad date and a free-form type', () => {
+    const ok = { title: 'T', sourceUrl: 'https://example.org/x' }
+    expect(() => parseQueueDocuments({ documents: [{ ...ok, title: '' }] })).toThrow(/title/)
+    expect(() => parseQueueDocuments({ documents: [{ ...ok, sourceUrl: 'ftp://example.org/x' }] })).toThrow(/sourceUrl/)
+    expect(() => parseQueueDocuments({ documents: [{ ...ok, pdfLink: 'not a url' }] })).toThrow(/pdfLink/)
+    expect(() => parseQueueDocuments({ documents: [{ ...ok, date: 'April 2012' }] })).toThrow(/date/)
+    expect(() => parseQueueDocuments({ documents: [{ ...ok, date: '2012-13' }] })).toThrow(/date/)
+    expect(() => parseQueueDocuments({ documents: [{ ...ok, documentType: 'Record of Decision' }] })).toThrow(/documentType/)
   })
 })

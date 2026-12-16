@@ -5,7 +5,8 @@
  *   - a bare array (the 2026 curated RMBL papers list) — every row is RMBL
  *     research and is already CrossRef-enriched;
  *   - `{ items: [...] }` (an ingest queue) — each item says for itself whether
- *     it is RMBL research, may be on hold, and may carry a PDF.
+ *     it is RMBL research, may be on hold, and may carry a PDF. A queue may
+ *     also carry `documents` (policy and community documents, not papers).
  */
 
 export type RmblResearch = 'yes' | 'no' | null
@@ -159,4 +160,67 @@ export function pdfServingKey(item: QueueItem): string {
     .join('-')
     .toLowerCase()
   return `publications/manual/${family}${item.year ?? ''}_${words || 'untitled'}.pdf`
+}
+
+export interface QueueDocument {
+  title: string
+  /** 'YYYY', 'YYYY-MM' or 'YYYY-MM-DD', widened to the first day; null = undated. */
+  date: string | null
+  documentType: string | null
+  /** Identity of the document: the page it was found on. Re-runs match on it. */
+  sourceUrl: string
+  pdfLink: string | null
+  pdfLocal: string | null
+  summary: string | null
+  /** Where the queue got it from, recorded in documents.provenance. */
+  source: string | null
+  ready: boolean
+}
+
+function httpUrl(v: unknown): string | null {
+  const s = str(v)
+  if (!s) return null
+  try {
+    return /^https?:$/.test(new URL(s).protocol) ? s : null
+  } catch {
+    return null
+  }
+}
+
+/** The queue's `documents` section; empty for the curated list and for queues without one. */
+export function parseQueueDocuments(json: unknown): QueueDocument[] {
+  const raw = Array.isArray(json) ? undefined : (json as any)?.documents
+  if (raw === undefined) return []
+  if (!Array.isArray(raw)) throw new Error('"documents" must be an array')
+  return raw.map((r, i) => {
+    const where = `document ${i + 1} (${String(r?.title ?? '?').slice(0, 50)})`
+    const title = str(r?.title)
+    if (!title) throw new Error(`${where}: title is required`)
+    const sourceUrl = httpUrl(r.sourceUrl)
+    if (!sourceUrl) throw new Error(`${where}: sourceUrl must be an http(s) URL`)
+    const pdfLink = r.pdfLink == null ? null : httpUrl(r.pdfLink)
+    if (r.pdfLink != null && !pdfLink) throw new Error(`${where}: pdfLink must be an http(s) URL`)
+    let date: string | null = null
+    if (r.date != null) {
+      const m = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(String(r.date))
+      const iso = m ? `${m[1]}-${m[2] ?? '01'}-${m[3] ?? '01'}` : null
+      if (!iso || Number.isNaN(Date.parse(iso))) throw new Error(`${where}: date must be YYYY, YYYY-MM or YYYY-MM-DD`)
+      date = iso
+    }
+    const documentType = str(r.documentType)
+    if (documentType && !/^[a-z][a-z_]*$/.test(documentType)) {
+      throw new Error(`${where}: documentType must be lower_snake_case`)
+    }
+    return {
+      title,
+      date,
+      documentType,
+      sourceUrl,
+      pdfLink,
+      pdfLocal: str(r.pdfLocal),
+      summary: str(r.summary),
+      source: str(r.source),
+      ready: r.status === undefined || r.status === 'queued',
+    }
+  })
 }

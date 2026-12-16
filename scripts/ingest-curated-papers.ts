@@ -11,6 +11,11 @@
  *     publicationType, rmblResearch ('yes' | 'no' | absent = unreviewed),
  *     status (anything but 'queued' is on hold and skipped), and a PDF
  *     (pdfLocal, else downloaded from pdfSource; pdfRightsBasis).
+ *     A queue may also have a "documents" array for the Documents collection:
+ *     title, sourceUrl, optional date, documentType, pdfLink, pdfLocal,
+ *     summary, status. Matched by source_url then title (>= 0.9); new ones
+ *     are inserted with full text from the PDF (pdfLocal, else downloaded
+ *     from pdfLink), which stays linked at its source — nothing is re-hosted.
  *
  * For each paper:
  *   - match by DOI (normalized), then title similarity (pg_trgm >= 0.9)
@@ -44,7 +49,15 @@ import pg from 'pg'
 import { OUTPUT_DIR } from './lib/config.js'
 import { fetchCrossRefWork } from './lib/crossref-client.js'
 import { extractKeys, matchesAnyTombstone, type TombstoneKeys } from './lib/dedup-keys.js'
-import { fillFromCrossref, needsCrossref, parseQueueFile, pdfServingKey, type QueueItem } from './lib/ingest-queue.js'
+import {
+  fillFromCrossref,
+  needsCrossref,
+  parseQueueDocuments,
+  parseQueueFile,
+  pdfServingKey,
+  type QueueDocument,
+  type QueueItem,
+} from './lib/ingest-queue.js'
 import { extractText } from './lib/pdf-extract.js'
 
 const args = process.argv.slice(2)
@@ -78,7 +91,7 @@ const ROW_COLS = `id, rmbl_research, curated_fields @> '["rmblResearch"]'::jsonb
 const label = (p: QueueItem) => (p.title ?? p.citation ?? p.doi ?? '?').slice(0, 70)
 
 /** The item's PDF on disk, fetching it from pdfSource when the local copy is gone. */
-async function localPdf(p: QueueItem): Promise<string | null> {
+async function localPdf(p: { pdfLocal: string | null; pdfSource: string | null }): Promise<string | null> {
   if (p.pdfLocal) {
     const path = isAbsolute(p.pdfLocal) ? p.pdfLocal : join(REPO_ROOT, p.pdfLocal)
     if (existsSync(path)) return path
@@ -128,8 +141,78 @@ async function preparePdf(p: QueueItem): Promise<PdfFields | string | null> {
   return { link, text, rights: p.pdfRightsBasis }
 }
 
+async function ingestDocuments(db: pg.Pool, docs: QueueDocument[]) {
+  const tombstones: TombstoneKeys[] = (
+    await db.query(`SELECT keys FROM duplicate_tombstones WHERE collection = 'documents'`)
+  ).rows.map((r) => r.keys)
+  let inserted = 0
+  let present = 0
+  let skipped = 0
+  let held = 0
+  for (const d of docs) {
+    if (!d.ready) {
+      console.log(`  · on hold: ${d.title.slice(0, 70)}`)
+      held++
+      continue
+    }
+    const { rows } = await db.query(
+      `SELECT id FROM documents
+       WHERE source_url = $1 OR similarity(lower(title), lower($2)) >= 0.9
+       ORDER BY (source_url = $1) DESC LIMIT 1`,
+      [d.sourceUrl, d.title],
+    )
+    if (rows[0]) {
+      present++
+      continue
+    }
+    if (matchesAnyTombstone(extractKeys('documents', { sourceUrl: d.sourceUrl, title: d.title }), tombstones)) {
+      console.log(`  ~ tombstoned, skipped: ${d.title.slice(0, 60)}`)
+      skipped++
+      continue
+    }
+    if (dryRun) {
+      console.log(
+        `  [dry-run] INSERT document [${d.date?.slice(0, 4) ?? 'undated'}] ${d.documentType ?? 'untyped'}` +
+          `${d.pdfLocal || d.pdfLink ? ' +text from PDF' : ''}: ${d.title.slice(0, 70)}`,
+      )
+      inserted++
+      continue
+    }
+    let text: string | null = null
+    if (d.pdfLocal || d.pdfLink) {
+      const path = await localPdf({ pdfLocal: d.pdfLocal, pdfSource: d.pdfLink })
+      if (!path) {
+        // A document is mostly its text; without it, wait for a run that can reach the file.
+        console.log(`  ! PDF not found locally and not downloadable — skipped, re-run later: ${d.title.slice(0, 60)}`)
+        skipped++
+        continue
+      }
+      text = (await extractText(path)).text.replace(/\u0000/g, '').trim() || null
+    }
+    const res = await db.query(
+      `INSERT INTO documents
+         (title, summary, full_text, date_original, source_url, pdf_link, document_type,
+          provenance, ingestion_date, created_at, updated_at)
+       VALUES ($1, $2, $3, $4::date, $5, $6, $7, $8::jsonb, NOW(), NOW(), NOW())
+       RETURNING id`,
+      [
+        d.title, d.summary, text, d.date, d.sourceUrl, d.pdfLink, d.documentType,
+        JSON.stringify({ discoveryMethod: 'manual_entry', source: d.source ?? basename(INPUT) }),
+      ],
+    )
+    console.log(`  + document #${res.rows[0].id}${text ? ` (${text.length.toLocaleString()} chars)` : ''} ${d.title.slice(0, 70)}`)
+    inserted++
+  }
+  console.log(
+    `${dryRun ? '[dry-run] ' : ''}Documents: ${inserted} inserted, ${present} already present, ` +
+      `${skipped} skipped, ${held} on hold.`,
+  )
+}
+
 async function main() {
-  const papers = parseQueueFile(JSON.parse(readFileSync(INPUT, 'utf-8')))
+  const queue = JSON.parse(readFileSync(INPUT, 'utf-8'))
+  const papers = parseQueueFile(queue)
+  const documents = parseQueueDocuments(queue)
   const connectionString = target === 'neon' ? process.env.NEON_DIRECT_URL : process.env.DATABASE_URL
   if (!connectionString) throw new Error(`${target === 'neon' ? 'NEON_DIRECT_URL' : 'DATABASE_URL'} is not set`)
   console.log(`Target: ${target}${dryRun ? ' (dry-run)' : ''} — ${papers.length} papers from ${basename(INPUT)}`)
@@ -284,6 +367,7 @@ async function main() {
         `${alreadySet} already curated, ${present} already present, ${pdfs} PDF(s) attached, ` +
         `${skipped} skipped, ${held} on hold.`,
     )
+    if (documents.length) await ingestDocuments(db, documents)
   } finally {
     await db.end()
   }
