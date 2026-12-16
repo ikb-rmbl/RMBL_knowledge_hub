@@ -20,7 +20,21 @@ if (!input || !output) {
   console.error('Usage: npx tsx scripts/decode-docs-export.ts <export.json|.txt> <out-file>')
   process.exit(1)
 }
-const parsed = JSON.parse(readFileSync(input, 'utf-8'))
+// The harness may save the tool result as content blocks ([{type, text}, …]),
+// with the export JSON as the text of one of them.
+function unwrap(saved: unknown): any {
+  if (!Array.isArray(saved)) return saved
+  for (const block of saved) {
+    if (typeof block?.text !== 'string' || !block.text.trimStart().startsWith('{')) continue
+    try {
+      return JSON.parse(block.text)
+    } catch {
+      // not the export block
+    }
+  }
+  return null
+}
+const parsed = unwrap(JSON.parse(readFileSync(input, 'utf-8')))
 const data = parsed?.data
 if (parsed?.verdict !== 'allow' || typeof data?.bytes_b64 !== 'string') {
   console.error(`Not a Claude Docs export (verdict ${parsed?.verdict ?? 'missing'})`)
