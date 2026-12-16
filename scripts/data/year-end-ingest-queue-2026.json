@@ -2,7 +2,7 @@
   "description": "Hand-collected items waiting for the year-end discovery + ingest run. Read by scripts/ingest-curated-papers.ts --input=<this file> (item fields: scripts/lib/ingest-queue.ts). Checked absent from publications, documents and duplicate_tombstones on local and Neon (title trigram + DOI) on the 'checked' date; the script re-checks at run time. status: queued = ingest; hold = needs a decision first. rmblResearch absent = unreviewed. A PDF is attached only once pdfRightsBasis is set. 'documents' go to the Documents collection: full text from the PDF, which stays linked at its source.",
   "checked": "2026-12-15",
   "sources": {
-    "2019-RMBL-pollination-papers": "https://rmbl.org/wp-content/uploads/2019/06/2019-RMBL-pollination-papers.pdf (David Inouye's EndNote export, current to May 2019; 252 citations, 238 already in the Commons)",
+    "2019-RMBL-pollination-papers": "https://rmbl.org/wp-content/uploads/2019/06/2019-RMBL-pollination-papers.pdf (David Inouye's EndNote export, current to May 2019; 252 citations, 238 already in the Commons). Dropped 2026-12-16 as strays in the EndNote file, not RMBL work — do not re-queue: Stout et al. 2000 (Linaria vulgaris), Sardiñas & Kremen 2015, Tölke et al. 2018.",
     "colorado-river-science-wiki": "https://coloradoriverscience.org/New_research and its Zotero library (zotero.org/groups/4274378), surveyed 2026-12-16: 1,117 publications, 52 already in the Commons. Queued here: the ones about the Gunnison Basin / East River that the Commons lacks. Full tiered list: scripts/output/colorado-river-science-wiki/publication-candidates.csv (regenerate from the Zotero API).",
     "colorado-river-science-wiki-tier2": "Same survey as colorado-river-science-wiki: the 30 Colorado-mountain-headwaters papers (snow, forest, groundwater hydrology; not about the Gunnison Basin itself) that share two or more authors with established RMBL researchers. Chosen by Ian 2026-12-16 out of 185 such papers; the other 155 were left out."
   },
@@ -15,7 +15,7 @@
       "pdfSource": "https://rmbl.org/wp-content/uploads/2019/01/Macior1974Melanderia.pdf",
       "pdfLocal": "scripts/output/pollination-list/pdfs/Macior1974Melanderia.pdf",
       "status": "queued",
-      "notes": "Out of print. 65-page OCR'd scan by David Inouye incl. a few pages of his own analyses. Volume number not yet read off the scan. Front Range study, not RMBL research — set rmbl_research deliberately. PDF rights basis to be decided (rmbl.org hosts it).",
+      "notes": "Out of print. 65-page OCR'd scan by David Inouye incl. a few pages of his own analyses. Volume number not yet read off the scan. Front Range study, not RMBL research — set rmbl_research deliberately. Ian cleared hosting 2026-12-16 (rmbl.org already served it).",
       "journal": "Melanderia",
       "publicationType": "article",
       "authors": [
@@ -23,7 +23,8 @@
           "family": "Macior",
           "given": "Lazarus Walter"
         }
-      ]
+      ],
+      "pdfRightsBasis": "rmbl_served"
     },
     {
       "citation": "Wright, A., Boyd, C. L., Bowers, M. D. and Scott, V. L. (2017). The Bumble Bees of Colorado: A Pictorial Identification and Information Guide. University of Colorado Museum of Natural History.",
@@ -33,7 +34,7 @@
       "pdfSource": "https://rmbl.org/wp-content/uploads/2019/06/thebumblebeesofcolorado2017.pdf",
       "pdfLocal": "scripts/output/pollination-list/pdfs/thebumblebeesofcolorado2017.pdf",
       "status": "queued",
-      "notes": "Out of print. 71 pages, dated 2017-02-01. Statewide guide, not RMBL research — set rmbl_research deliberately. PDF rights basis to be decided (rmbl.org hosts it).",
+      "notes": "Out of print. 71 pages, dated 2017-02-01. Statewide guide, not RMBL research — set rmbl_research deliberately. Ian cleared hosting 2026-12-16 (rmbl.org already served it).",
       "publicationType": "book",
       "authors": [
         {
@@ -52,7 +53,8 @@
           "family": "Scott",
           "given": "Virginia L."
         }
-      ]
+      ],
+      "pdfRightsBasis": "rmbl_served"
     },
     {
       "citation": "Boggs, C. L. and D. W. Inouye (2000). \"Weather-driven resource availability controls butterfly population dynamics.\" Abstracts of the 85th Annual Meeting, Ecological Society of America.",
@@ -114,33 +116,6 @@
           "given": "David W."
         }
       ]
-    },
-    {
-      "citation": "Sardiñas, H. S. and C. Kremen (2015). \"Pollination services from field-scale agricultural diversification may be context- dependent.\" Agriculture, Ecosystems & Environment 207: 17-25.",
-      "year": 2015,
-      "title": "Pollination services from field-scale agricultural diversification may be context- dependent",
-      "doi": "10.1016/j.agee.2015.03.020",
-      "source": "2019-RMBL-pollination-papers",
-      "status": "hold",
-      "notes": "On the list but the title does not look like RMBL work (likely a stray in the EndNote file). Confirm before ingesting."
-    },
-    {
-      "citation": "Stout, J. C., et al. (2000). \"Nectar robbing, forager efficiency and seed set: Bumblebees foraging on the self incompatible plant Linaria vulgaris (Scrophulariaceae).\" Acta Oecologica International Journal of Ecology 21(4/5): 277-283.",
-      "year": 2000,
-      "title": "Nectar robbing, forager efficiency and seed set: Bumblebees foraging on the self incompatible plant Linaria vulgaris (Scrophulariaceae)",
-      "doi": "10.1016/s1146-609x(00)01085-7",
-      "source": "2019-RMBL-pollination-papers",
-      "status": "hold",
-      "notes": "On the list but the title does not look like RMBL work (likely a stray in the EndNote file). Confirm before ingesting."
-    },
-    {
-      "citation": "Tölke, E. D., et al. (2018). \"Osmophores and floral fragrance in Anacardium humile and Mangifera indica (Anacardiaceae): an overlooked secretory structure in Sapindales.\" AoB PLANTS 10(6): ply062-ply062.",
-      "year": 2018,
-      "title": "Osmophores and floral fragrance in Anacardium humile and Mangifera indica (Anacardiaceae): an overlooked secretory structure in Sapindales",
-      "doi": "10.1093/aobpla/ply062",
-      "source": "2019-RMBL-pollination-papers",
-      "status": "hold",
-      "notes": "On the list but the title does not look like RMBL work (likely a stray in the EndNote file). Confirm before ingesting."
     },
     {
       "citation": "Wolf, L. L. and F. R. Hainsworth (1986). \"Information and hummingbird foraging at individual inflorescences of Ipomopsis aggregata.\" Oikos 46: 15-22.",
