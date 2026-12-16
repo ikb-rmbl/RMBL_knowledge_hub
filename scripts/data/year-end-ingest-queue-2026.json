@@ -2,7 +2,8 @@
   "description": "Hand-collected items waiting for the year-end discovery + ingest run. Read by scripts/ingest-curated-papers.ts --input=<this file> (item fields: scripts/lib/ingest-queue.ts). Checked absent from publications, documents and duplicate_tombstones on local and Neon (title trigram + DOI) on the 'checked' date; the script re-checks at run time. status: queued = ingest; hold = needs a decision first. rmblResearch absent = unreviewed. A PDF is attached only once pdfRightsBasis is set.",
   "checked": "2026-12-15",
   "sources": {
-    "2019-RMBL-pollination-papers": "https://rmbl.org/wp-content/uploads/2019/06/2019-RMBL-pollination-papers.pdf (David Inouye's EndNote export, current to May 2019; 252 citations, 238 already in the Commons)"
+    "2019-RMBL-pollination-papers": "https://rmbl.org/wp-content/uploads/2019/06/2019-RMBL-pollination-papers.pdf (David Inouye's EndNote export, current to May 2019; 252 citations, 238 already in the Commons)",
+    "colorado-river-science-wiki": "https://coloradoriverscience.org/New_research and its Zotero library (zotero.org/groups/4274378), surveyed 2026-12-16: 1,117 publications, 52 already in the Commons. Queued here: the ones about the Gunnison Basin / East River that the Commons lacks. Full tiered list: scripts/output/colorado-river-science-wiki/publication-candidates.csv (regenerate from the Zotero API)."
   },
   "items": [
     {
@@ -199,6 +200,139 @@
       "status": "queued",
       "notes": "",
       "rmblResearch": "yes"
+    },
+    {
+      "citation": "Cramblitt, John; Carroll, Rosemary W. H.; Lundquist, Jessica D. (2026). Cold‐Air Pooling and Temperature‐Elevation Mapping in a Colorado Watershed. Journal of Geophysical Research: Atmospheres",
+      "year": 2026,
+      "title": "Cold‐Air Pooling and Temperature‐Elevation Mapping in a Colorado Watershed",
+      "doi": "10.1029/2025jd045697",
+      "source": "colorado-river-science-wiki",
+      "status": "queued",
+      "notes": "Mentions: east river"
+    },
+    {
+      "citation": "Jackson, Robert; O’Brien, Joseph; Grover, Maxwell; Sherman, Zachary; Collis, Scott; Raut, Bhupendra A.; Tuftedal, Matt; Theisen, Adam (2026). Surface Quantitative Precipitation Estimates (SQUIRE) of Snow Water Equivalent from the Surface Atmospheric Integrated Field Laboratory. Journal of Atmospheric and Oceanic Technology",
+      "year": 2026,
+      "title": "Surface Quantitative Precipitation Estimates (SQUIRE) of Snow Water Equivalent from the Surface Atmospheric Integrated Field Laboratory",
+      "doi": "10.1175/jtech-d-25-0023.1",
+      "source": "colorado-river-science-wiki",
+      "status": "queued",
+      "notes": "Mentions: sail"
+    },
+    {
+      "citation": "Matrosov, Sergey (2026). Observationally-based relations among the water cycle parameters during snowfall events in the upper Colorado River basin. NOAA Physical Sciences Laboratory",
+      "year": 2026,
+      "title": "Observationally-based relations among the water cycle parameters during snowfall events in the upper Colorado River basin",
+      "doi": "10.25923/e4cf-8f37",
+      "source": "colorado-river-science-wiki",
+      "status": "queued",
+      "notes": "Mentions: east river;gunnison",
+      "authors": [
+        {
+          "family": "Matrosov",
+          "given": "Sergey"
+        }
+      ],
+      "journal": "NOAA Physical Sciences Laboratory",
+      "publicationType": "other"
+    },
+    {
+      "citation": "Mekonnen, Zelalem A; Bouskill, Nicholas; Sprenger, Matthias; Dafflon, Baptiste; Tang, Jinyun; Falco, Nicola; Arora, Bhavna; Wu, Yuxin (2026). Topographic controls on montane forest vulnerability to drought in the East River Watershed, Colorado. Environmental Research Letters",
+      "year": 2026,
+      "title": "Topographic controls on montane forest vulnerability to drought in the East River Watershed, Colorado",
+      "doi": "10.1088/1748-9326/aec581",
+      "source": "colorado-river-science-wiki",
+      "status": "queued",
+      "notes": "Mentions: east river;snodgrass"
+    },
+    {
+      "citation": "Tillman, Fred D.; Masbruch, Melissa D.; Knight, Jacob E.; Engott, John A.; Lopez, Samuel F.; Miller, Matthew P.; Longley, Patrick C.; Jones, Casey J. (2026). Response of streamflow and groundwater systems in Colorado River basin headwaters to projected climate change. PLOS Water",
+      "year": 2026,
+      "title": "Response of streamflow and groundwater systems in Colorado River basin headwaters to projected climate change",
+      "doi": "10.1371/journal.pwat.0000632",
+      "source": "colorado-river-science-wiki",
+      "status": "queued",
+      "notes": "Mentions: gunnison"
+    },
+    {
+      "citation": "Dougherty, Erin M.; Tessendorf, Sarah A.; DeCastro, Amy (2025). Historical Warming and Drying in Colorado and Their Impact on Cool-Season Precipitation and Snow. Journal of Hydrometeorology",
+      "year": 2025,
+      "title": "Historical Warming and Drying in Colorado and Their Impact on Cool-Season Precipitation and Snow",
+      "doi": "10.1175/jhm-d-24-0153.1",
+      "source": "colorado-river-science-wiki",
+      "status": "queued",
+      "notes": "Mentions: gunnison"
+    },
+    {
+      "citation": "King, Tyler V.; Bean, Robert A.; Walton‐Day, Katherine; Mast, M. Alisa; Gohring, Evan J.; Gidley, Rachel G.; Day, Natalie K.; Gibney, Nicole D. (2025). Remote Sensing of Chlorophyll a and Temperature to Support Algal Bloom Monitoring in Blue Mesa Reservoir, Colorado. JAWRA Journal of the American Water Resources Association",
+      "year": 2025,
+      "title": "Remote Sensing of Chlorophyll a and Temperature to Support Algal Bloom Monitoring in Blue Mesa Reservoir, Colorado",
+      "doi": "10.1111/1752-1688.70038",
+      "source": "colorado-river-science-wiki",
+      "status": "queued",
+      "notes": "Mentions: blue mesa"
+    },
+    {
+      "citation": "McCleskey, R. Blaine; Cravotta, Charles A.; Miller, Matthew P.; Chapin, Tanner W.; Tillman, Fred; Keith, Gabrielle L. (2025). Specific conductance and water type as a proxy model for salinity and total dissolved solids measurements in the Upper Colorado River Basin. Applied Geochemistry",
+      "year": 2025,
+      "title": "Specific conductance and water type as a proxy model for salinity and total dissolved solids measurements in the Upper Colorado River Basin",
+      "doi": "10.1016/j.apgeochem.2025.106358",
+      "source": "colorado-river-science-wiki",
+      "status": "queued",
+      "notes": "Mentions: gunnison"
+    },
+    {
+      "citation": "Schwat (2025). Estimating snow sublimation in complex terrain: a season of intensive field measurements and the role of vertical water vapor flux divergence.",
+      "year": 2025,
+      "title": "Estimating snow sublimation in complex terrain: a season of intensive field measurements and the role of vertical water vapor flux divergence",
+      "doi": "10.1175/jhm-d-25-0022.1",
+      "source": "colorado-river-science-wiki",
+      "status": "queued",
+      "notes": "Mentions: east river;sublimation of snow"
+    },
+    {
+      "citation": "Heflin, Stella; Abel, Mimi; Biswas, Sounak; Morales, Annareli; Cifelli, Rob; Sedlar, Joseph; Feldman, Daniel; Chandrasekar, V. (2024). X-Band Radar and Surface-Based Observations of Cold-Season Precipitation in Western Colorado’s Complex Terrain. Journal of Hydrometeorology",
+      "year": 2024,
+      "title": "X-Band Radar and Surface-Based Observations of Cold-Season Precipitation in Western Colorado’s Complex Terrain",
+      "doi": "10.1175/jhm-d-23-0147.1",
+      "source": "colorado-river-science-wiki",
+      "status": "queued",
+      "notes": "Mentions: east river;sail;splash;surface atmosphere integrated field laboratory"
+    },
+    {
+      "citation": "Perkins, Dustin W.; Wight, Aneth; Wondzell, Mark; Friedman, Jonathan M. (2024). Riparian Vegetated Area in Pre-Dam, Post-Dam, and Environmental Flow Periods in Canyonlands National Park From 1940 to 2022. River Research and Applications",
+      "year": 2024,
+      "title": "Riparian Vegetated Area in Pre-Dam, Post-Dam, and Environmental Flow Periods in Canyonlands National Park From 1940 to 2022",
+      "doi": "10.1002/rra.4395",
+      "source": "colorado-river-science-wiki",
+      "status": "hold",
+      "notes": "Canyonlands riparian study; Blue Mesa Dam mentioned only as an upstream control. Probably out of scope."
+    },
+    {
+      "citation": "Hooley‐Underwood, Zachary E.; Thompson, Kevin G.; Bestgen, Kevin R. (2021). Razorback Sucker Spawning in an Intermittent Colorado Tributary. North American Journal of Fisheries Management",
+      "year": 2021,
+      "title": "Razorback Sucker Spawning in an Intermittent Colorado Tributary",
+      "doi": "10.1002/nafm.10623",
+      "source": "colorado-river-science-wiki",
+      "status": "queued",
+      "notes": "Mentions: gunnison"
+    },
+    {
+      "citation": "Woodhouse, Connie A. (2003). A 431-yr reconstruction of western Colorado snowpack from tree rings. Journal of Climate",
+      "year": 2003,
+      "title": "A 431-yr reconstruction of western Colorado snowpack from tree rings",
+      "doi": null,
+      "source": "colorado-river-science-wiki",
+      "status": "queued",
+      "notes": "Mentions: gunnison",
+      "authors": [
+        {
+          "family": "Woodhouse",
+          "given": "Connie A."
+        }
+      ],
+      "journal": "Journal of Climate",
+      "publicationType": "article"
     }
   ]
 }
