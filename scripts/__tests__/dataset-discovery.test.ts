@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { buildDedupIndex, isDuplicate, normalizeLicense, stripHtml } from '../lib/dataset-discovery.js'
+import { buildDedupIndex, isDuplicate, normalizeLicense, stripHtml, mapDataciteResourceType } from '../lib/dataset-discovery.js'
 
 describe('buildDedupIndex', () => {
   it('builds DOI set from existing datasets', () => {
@@ -127,5 +127,16 @@ describe('stripHtml', () => {
 
   it('leaves plain text unchanged', () => {
     expect(stripHtml('No HTML here')).toBe('No HTML here')
+  })
+})
+
+describe('mapDataciteResourceType', () => {
+  it('keeps the distinctions DataCite makes', () => {
+    expect(mapDataciteResourceType('Dataset')).toBe('dataset')
+    expect(mapDataciteResourceType(undefined)).toBe('dataset')
+    expect(mapDataciteResourceType('Software')).toBe('software')
+    expect(mapDataciteResourceType('ComputationalNotebook')).toBe('software')
+    expect(mapDataciteResourceType('Collection')).toBe('collection')
+    expect(mapDataciteResourceType('Report')).toBe('other')
   })
 })

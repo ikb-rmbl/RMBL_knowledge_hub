@@ -28,6 +28,7 @@ import {
   saveDiscoveredDatasets,
   normalizeLicense,
   stripHtml,
+  mapDataciteResourceType,
 } from './lib/dataset-discovery.js'
 
 // ---------------------------------------------------------------------------
@@ -856,7 +857,7 @@ function normalizeDataCiteRecord(record: DataCiteRecord): NormalizedDataset {
     spatialDescription: spatialDescription || 'Gunnison Basin, Colorado',
     tags: keywords,
     license: dataciteMapLicense(attrs.rightsList),
-    resourceType: (attrs.types?.resourceTypeGeneral || 'Dataset').toLowerCase() === 'dataset' ? 'dataset' : 'other',
+    resourceType: mapDataciteResourceType(attrs.types?.resourceTypeGeneral),
     dataPublisher: publisher,
     _citation: null,
     _source: `DataCite:${publisher}`,
@@ -1069,7 +1070,7 @@ function normalizeDoiDataCite(attrs: DoiDataCiteAttrs): NormalizedDataset {
     spatialDescription: spatialDescription || 'Gunnison Basin, Colorado',
     tags: keywords,
     license: doisMapLicense(attrs.rightsList),
-    resourceType: (attrs.types?.resourceTypeGeneral || 'Dataset').toLowerCase() === 'dataset' ? 'dataset' : 'other',
+    resourceType: mapDataciteResourceType(attrs.types?.resourceTypeGeneral),
     dataPublisher: attrs.publisher || 'Unknown',
     _citation: null,
     _source: `DataCite:${attrs.publisher || 'unknown'}`,
