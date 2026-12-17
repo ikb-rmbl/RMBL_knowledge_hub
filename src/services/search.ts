@@ -11,7 +11,9 @@
 
 import type pg from 'pg'
 import {
+  AUTHOR_LIST_COLUMNS_SQL,
   buildPublicationWhere,
+  formatAuthorList,
   publicationOrderBy,
   type PublicationFilters,
   type PublicationSort,
@@ -130,7 +132,8 @@ export async function search(pool: pg.Pool, opts: SearchOptions): Promise<Search
                 ${HEADLINE_OPTS}) as snippet,
               ts_rank(p.search_vector, plainto_tsquery('english', $1)) as rank,
               coalesce(p.external_citation_count, 0) as external_citation_count,
-              (SELECT count(*)::int FROM references_cited r WHERE r.target_publication_id = p.id) as internal_citation_count
+              (SELECT count(*)::int FROM references_cited r WHERE r.target_publication_id = p.id) as internal_citation_count,
+              ${AUTHOR_LIST_COLUMNS_SQL}
        FROM publications p
        WHERE p.search_vector @@ plainto_tsquery('english', $1)
        ORDER BY ${orderBySql(sortBy, 'publications')}
@@ -142,7 +145,7 @@ export async function search(pool: pg.Pool, opts: SearchOptions): Promise<Search
         id: row.id, type: 'publication', title: row.title,
         snippet: row.snippet || '', rank: parseFloat(row.rank),
         year: row.year || null, subtype: row.publication_type || null,
-        meta: [row.journal, row.year ? String(row.year) : '', row.doi ? `DOI: ${row.doi}` : ''].filter(Boolean),
+        meta: [formatAuthorList(row), row.year ? String(row.year) : '', row.journal || '', row.doi ? `DOI: ${row.doi}` : ''].filter(Boolean),
         externalCitationCount: row.external_citation_count,
         internalCitationCount: row.internal_citation_count,
       })
@@ -278,10 +281,7 @@ export async function advancedSearchPublications(
             ${rankSql} as rank,
             coalesce(p.external_citation_count, 0) as external_citation_count,
             (SELECT count(*)::int FROM references_cited r WHERE r.target_publication_id = p.id) as internal_citation_count,
-            (SELECT string_agg(f.family, ', ')
-             FROM (SELECT a.family FROM publications_authors a
-                   WHERE a._parent_id = p.id ORDER BY a._order LIMIT 3) f) as author_list,
-            (SELECT count(*)::int FROM publications_authors a WHERE a._parent_id = p.id) as author_count
+            ${AUTHOR_LIST_COLUMNS_SQL}
      FROM publications p
      WHERE ${where.sql}
      ORDER BY ${orderSql}
@@ -303,7 +303,7 @@ export async function advancedSearchPublications(
     year: row.year || null,
     subtype: row.publication_type || null,
     meta: [
-      row.author_list ? (row.author_count > 3 ? `${row.author_list} et al.` : row.author_list) : '',
+      formatAuthorList(row),
       row.year ? String(row.year) : '',
       row.journal || '',
       row.doi ? `DOI: ${row.doi}` : '',

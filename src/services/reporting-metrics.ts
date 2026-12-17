@@ -33,9 +33,10 @@
  */
 
 import type pg from 'pg'
+import { PEER_REVIEWED_FILTER, PEER_REVIEWED_TYPES } from './publication-query'
 
 /** Peer-reviewed publication types. */
-export const PEER_REVIEWED = `('article', 'chapter', 'book')`
+export const PEER_REVIEWED = `(${PEER_REVIEWED_TYPES.map((t) => `'${t}'`).join(', ')})`
 
 /**
  * publication_student_authors rows that count a person as an undergraduate-
@@ -77,6 +78,26 @@ export const REPORTING_YEAR_MIN = 2007
 // matching the "." earlier reports used for pre-SFA years.
 export const SFA_FIRST_YEAR = 2016
 export const SAIL_FIRST_YEAR = 2021
+
+/**
+ * Link to the publication list behind a count in the reporting table, so the
+ * figure can be checked paper by paper. Each link applies the same criteria as
+ * the SQL above; the search page's count is the check that they still agree.
+ * REU counts have no link: which papers have an REU author is not public.
+ */
+export function reportingListUrl(
+  year: number,
+  metric: 'articles' | 'sfa' | 'sail' | 'studentPubs' | 'peerReviewed',
+): string {
+  const p = new URLSearchParams({ type: 'publications', rmbl: 'yes' })
+  if (metric === 'studentPubs' || metric === 'peerReviewed') p.set('pubType', PEER_REVIEWED_FILTER)
+  else p.set('pubType', 'article')
+  if (metric === 'studentPubs') p.set('undergrad', 'yes')
+  if (metric === 'sfa' || metric === 'sail') p.set('program', metric)
+  p.set('yearFrom', String(year))
+  p.set('yearTo', String(year))
+  return `/search?${p.toString()}`
+}
 
 export interface ReportingRow {
   year: number

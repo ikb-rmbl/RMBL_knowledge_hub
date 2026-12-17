@@ -10,6 +10,10 @@ import {
   hasAdvancedFilters,
   ADVANCED_FIELDS,
   PROGRAM_FILTERS,
+  PEER_REVIEWED_FILTER,
+  AUTHOR_LIST_COLUMNS_SQL,
+  formatAuthorList,
+  pubTypeValues,
   parseProgram,
   type ProgramKey,
   type PublicationSort,
@@ -40,6 +44,8 @@ function stripTags(s: string): string {
 }
 
 const PUB_TYPE_OPTIONS = [
+  // The set the /metrics counts are over: article + chapter + book.
+  { value: PEER_REVIEWED_FILTER, label: 'Peer-reviewed (all)' },
   { value: 'article', label: 'Journal Article' },
   { value: 'thesis', label: 'Thesis' },
   { value: 'book', label: 'Book' },
@@ -345,7 +351,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const pubWhere: Where = {}
   if (query) pubWhere.title = { contains: query }
   if (topicIds.length > 0) Object.assign(pubWhere, topicWhere('researchTopics'))
-  if (pubTypeFilter) pubWhere.publicationType = { equals: pubTypeFilter }
+  if (pubTypeFilter) pubWhere.publicationType = { in: pubTypeValues(pubTypeFilter) }
   if (rmblFilter) pubWhere.rmblResearch = { equals: 'yes' }
   if (undergradFilter) pubWhere.undergradAuthor = { equals: 'yes' }
   if (programFilter) pubWhere[PROGRAM_FILTERS[programFilter].payloadField] = { equals: 'yes' }
@@ -409,7 +415,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         const params: any[] = []
         let paramIdx = 1
         if (query) { whereClauses.push(`title ILIKE $${paramIdx}`); params.push(`%${query}%`); paramIdx++ }
-        if (pubTypeFilter) { whereClauses.push(`publication_type = $${paramIdx}`); params.push(pubTypeFilter); paramIdx++ }
+        if (pubTypeFilter) { whereClauses.push(`publication_type = ANY($${paramIdx})`); params.push(pubTypeValues(pubTypeFilter)); paramIdx++ }
         if (rmblFilter) { whereClauses.push(`rmbl_research = 'yes'`) }
         if (undergradFilter) { whereClauses.push(`undergrad_author = 'yes'`) }
         if (programFilter) { whereClauses.push(`${PROGRAM_FILTERS[programFilter].column} = 'yes'`) }
@@ -420,14 +426,15 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         const { rows } = await db.query(
           `SELECT p.id, p.title, p.year, p.journal, p.doi, p.publication_type, p.abstract,
                   coalesce(p.external_citation_count, 0) as external_citation_count,
-                  (SELECT count(*)::int FROM references_cited r WHERE r.target_publication_id = p.id) as internal_citation_count
+                  (SELECT count(*)::int FROM references_cited r WHERE r.target_publication_id = p.id) as internal_citation_count,
+                  ${AUTHOR_LIST_COLUMNS_SQL}
            FROM publications p ${whereStr}
            ORDER BY ${citationOrderCol} DESC NULLS LAST
            LIMIT $${paramIdx} OFFSET $${paramIdx + 1}`,
           [...params, PAGE_SIZE, offset],
         )
         for (const row of rows) {
-          results.push({ collection: 'publication', subtype: row.publication_type || null, id: String(row.id), title: row.title, snippet: row.abstract ? stripTags(row.abstract) : '', year: row.year || null, meta: [row.year ? String(row.year) : '', row.journal || '', row.doi ? `DOI: ${row.doi}` : ''].filter(Boolean), externalCitationCount: row.external_citation_count, internalCitationCount: row.internal_citation_count })
+          results.push({ collection: 'publication', subtype: row.publication_type || null, id: String(row.id), title: row.title, snippet: row.abstract ? stripTags(row.abstract) : '', year: row.year || null, meta: [formatAuthorList(row), row.year ? String(row.year) : '', row.journal || '', row.doi ? `DOI: ${row.doi}` : ''].filter(Boolean), externalCitationCount: row.external_citation_count, internalCitationCount: row.internal_citation_count })
         }
       } else {
         const pubs = await payload.find({ collection: 'publications', where: pubWhere, limit: PAGE_SIZE, page, sort: payloadSort(sortParam, 'publications') })

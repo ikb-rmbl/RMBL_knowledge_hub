@@ -35,6 +35,7 @@ export interface PublicationFilters {
   doi?: string
   yearFrom?: number | null
   yearTo?: number | null
+  /** One publication type, or PEER_REVIEWED_FILTER for article + chapter + book. */
   pubType?: string
   /** RMBL-research flag; only 'yes' filters (tri-state column, NULL = unreviewed). */
   rmblOnly?: boolean
@@ -63,6 +64,34 @@ export type ProgramKey = keyof typeof PROGRAM_FILTERS
 
 export function parseProgram(v: string | undefined | null): ProgramKey | undefined {
   return v && Object.prototype.hasOwnProperty.call(PROGRAM_FILTERS, v) ? (v as ProgramKey) : undefined
+}
+
+/** Peer-reviewed publication types — the set the /metrics counts are over. */
+export const PEER_REVIEWED_TYPES = ['article', 'chapter', 'book'] as const
+
+/** `pubType` value that stands for the whole peer-reviewed set. */
+export const PEER_REVIEWED_FILTER = 'peer-reviewed'
+
+/** The publication types a `pubType` filter value selects. */
+export function pubTypeValues(pubType: string): string[] {
+  return pubType === PEER_REVIEWED_FILTER ? [...PEER_REVIEWED_TYPES] : [pubType]
+}
+
+/**
+ * First three authors' family names (plus the author count), for result cards.
+ * For a publications query aliased as `p`; `publications_authors._order` is the
+ * ground truth for author order.
+ */
+export const AUTHOR_LIST_COLUMNS_SQL = `
+  (SELECT string_agg(f.family, ', ')
+     FROM (SELECT a.family FROM publications_authors a
+            WHERE a._parent_id = p.id ORDER BY a._order LIMIT 3) f) as author_list,
+  (SELECT count(*)::int FROM publications_authors a WHERE a._parent_id = p.id) as author_count`
+
+/** "Inouye, Barr, Armitage et al." from the AUTHOR_LIST_COLUMNS_SQL columns; '' when there are no authors. */
+export function formatAuthorList(row: { author_list?: string | null; author_count?: number | null }): string {
+  if (!row.author_list) return ''
+  return (row.author_count ?? 0) > 3 ? `${row.author_list} et al.` : row.author_list
 }
 
 /** The advanced-panel fields, in render order. `q` is deliberately excluded —
@@ -182,7 +211,7 @@ export function buildPublicationWhere(f: PublicationFilters, startIndex = 1): Bu
 
   if (f.yearFrom != null) clauses.push(`p.year >= ${add(f.yearFrom)}`)
   if (f.yearTo != null) clauses.push(`p.year <= ${add(f.yearTo)}`)
-  if (f.pubType) clauses.push(`p.publication_type = ${add(f.pubType)}`)
+  if (f.pubType) clauses.push(`p.publication_type = ANY(${add(pubTypeValues(f.pubType))})`)
   if (f.rmblOnly) clauses.push(`p.rmbl_research = 'yes'`)
   if (f.undergradOnly) clauses.push(`p.undergrad_author = 'yes'`)
   if (f.program) clauses.push(`p.${PROGRAM_FILTERS[f.program].column} = 'yes'`)
