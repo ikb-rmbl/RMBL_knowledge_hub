@@ -7,7 +7,10 @@ import {
   normalizeDoiQuery,
   parseProgram,
   PROGRAM_FILTERS,
+  formatAuthorList,
+  pubTypeValues,
 } from '../services/publication-query'
+import { reportingListUrl } from '../services/reporting-metrics'
 
 describe('parsePublicationFilters', () => {
   it('trims and drops empty fields', () => {
@@ -71,7 +74,7 @@ describe('buildPublicationWhere', () => {
     expect(w.sql).toContain('publications_authors')
     expect(w.sql).toContain('p.year >=')
     expect(w.sql).toContain('p.publication_type =')
-    expect(w.params).toEqual(['%phenology%', '%Inouye%', 2000, 'article'])
+    expect(w.params).toEqual(['%phenology%', '%Inouye%', 2000, ['article']])
   })
 
   it('parameterizes all user input — no interpolated values', () => {
@@ -180,5 +183,39 @@ describe('program filter', () => {
 
   it('maps every program to an existing column name', () => {
     for (const p of Object.values(PROGRAM_FILTERS)) expect(p.column).toMatch(/^[a-z_]+$/)
+  })
+})
+
+describe('peer-reviewed type filter', () => {
+  it('expands to article, chapter and book', () => {
+    expect(pubTypeValues('peer-reviewed')).toEqual(['article', 'chapter', 'book'])
+    expect(pubTypeValues('thesis')).toEqual(['thesis'])
+    const w = buildPublicationWhere(parsePublicationFilters({ pubType: 'peer-reviewed' }))
+    expect(w.sql).toContain('p.publication_type = ANY(')
+    expect(w.params).toEqual([['article', 'chapter', 'book']])
+  })
+})
+
+describe('formatAuthorList', () => {
+  it('adds et al. past three authors and is empty with none', () => {
+    expect(formatAuthorList({ author_list: 'Inouye, Barr', author_count: 2 })).toBe('Inouye, Barr')
+    expect(formatAuthorList({ author_list: 'Inouye, Barr, Armitage', author_count: 5 })).toBe('Inouye, Barr, Armitage et al.')
+    expect(formatAuthorList({ author_list: null, author_count: 0 })).toBe('')
+  })
+})
+
+describe('reportingListUrl', () => {
+  const filters = (url: string) =>
+    parsePublicationFilters(Object.fromEntries(new URL(url, 'http://x').searchParams.entries()))
+
+  it('student-author counts are over RMBL peer-reviewed publications of one year', () => {
+    const f = filters(reportingListUrl(2024, 'studentPubs'))
+    expect(f).toMatchObject({ rmblOnly: true, undergradOnly: true, pubType: 'peer-reviewed', yearFrom: 2024, yearTo: 2024 })
+  })
+
+  it('article and program counts are over RMBL journal articles', () => {
+    expect(filters(reportingListUrl(2023, 'articles'))).toMatchObject({ rmblOnly: true, undergradOnly: false, pubType: 'article', yearFrom: 2023, yearTo: 2023 })
+    expect(filters(reportingListUrl(2023, 'sfa'))).toMatchObject({ pubType: 'article', program: 'sfa' })
+    expect(filters(reportingListUrl(2023, 'sail'))).toMatchObject({ pubType: 'article', program: 'sail' })
   })
 })

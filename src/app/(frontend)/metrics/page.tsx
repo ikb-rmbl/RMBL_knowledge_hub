@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { getDb } from '../lib/db'
 import PublicationsMetricsChart, { type MetricsSeries } from '../components/PublicationsMetricsChart'
 import { SHOW_STUDENT_AUTHOR_SERIES } from '../lib/feature-flags'
-import { getAnnualReporting, STUDENT_AUTHORS_SQL, STUDENT_PUBS_SQL, type ReportingRow } from '@/services/reporting-metrics'
+import { getAnnualReporting, PEER_REVIEWED, reportingListUrl, STUDENT_AUTHORS_SQL, STUDENT_PUBS_SQL, type ReportingRow } from '@/services/reporting-metrics'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,7 +18,6 @@ const YEAR_MIN = 1928
 
 // Peer-reviewed publication types — the primary metric. Theses and student
 // papers are reported separately (they inflate raw publication counts).
-const PEER_REVIEWED = `('article', 'chapter', 'book')`
 
 // Colors validated for both site surfaces (dataviz palette checks, light+dark).
 // 'all' is a deliberate de-emphasis gray context line, drawn first so the
@@ -258,7 +257,11 @@ export default async function MetricsPage() {
                   <tr key={y}>
                     <td style={{ padding: '3px 12px 3px 0' }}>{y}</td>
                     {series.map((s) => (
-                      <td key={s.key} style={{ textAlign: 'right', padding: '3px 12px' }}>{valueFor(s.key, y)}</td>
+                      <td key={s.key} style={{ textAlign: 'right', padding: '3px 12px' }}>
+                        {s.key === 'peer' && valueFor(s.key, y) > 0
+                          ? <Link prefetch={false} href={reportingListUrl(y, 'peerReviewed')}>{valueFor(s.key, y)}</Link>
+                          : valueFor(s.key, y)}
+                      </td>
                     ))}
                   </tr>
                 ))}
@@ -282,11 +285,11 @@ const td = { padding: '4px 10px', textAlign: 'right' as const, fontVariantNumeri
 const muted = { color: 'var(--color-text-muted)', fontSize: '12px', marginLeft: '6px' }
 
 /** Computed value, with the previously reported figure beside it when one exists. */
-function Cell({ value, reported, pending }: { value: number | null; reported?: number | null; pending?: number | null }) {
+function Cell({ value, reported, pending, href }: { value: number | null; reported?: number | null; pending?: number | null; href?: string }) {
   if (value == null) return <td style={{ ...td, color: 'var(--color-text-muted)' }} title="Program not yet running">—</td>
   return (
     <td style={td}>
-      {value}
+      {href && value > 0 ? <Link prefetch={false} href={href} title="List these publications">{value}</Link> : value}
       {pending ? <span style={muted} title={`${pending} not yet classified`}>+{pending}?</span> : null}
       {reported != null && <span style={muted} title="Previously reported">({reported})</span>}
     </td>
@@ -309,6 +312,7 @@ function AnnualReporting({ rows, thisYear }: { rows: ReportingRow[]; thisYear: n
         The numbers RMBL reports each year. Figures in <span style={{ color: 'var(--color-text-muted)' }}>(parentheses)</span> are
         what was previously reported, where a figure exists; <span style={{ color: 'var(--color-text-muted)' }}>+N?</span> is
         papers not yet classified (usually no full text), so the count could rise by up to N.
+        Linked counts open the list of publications behind them.
       </p>
       <div style={{ overflowX: 'auto', marginTop: '12px' }}>
         <table style={{ borderCollapse: 'collapse', fontSize: '14px' }}>
@@ -331,10 +335,10 @@ function AnnualReporting({ rows, thisYear }: { rows: ReportingRow[]; thisYear: n
                   {r.year}
                   {r.year === thisYear && <span style={muted}>to date</span>}
                 </td>
-                <Cell value={r.articles} reported={r.reported.articles} />
-                <Cell value={r.sfa} reported={r.reported.sfa} pending={r.sfaUnclassified} />
-                <Cell value={r.sail} pending={r.sailUnclassified} />
-                <Cell value={r.studentPubs} reported={r.reported.undergradArticles} />
+                <Cell value={r.articles} reported={r.reported.articles} href={reportingListUrl(r.year, 'articles')} />
+                <Cell value={r.sfa} reported={r.reported.sfa} pending={r.sfaUnclassified} href={reportingListUrl(r.year, 'sfa')} />
+                <Cell value={r.sail} pending={r.sailUnclassified} href={reportingListUrl(r.year, 'sail')} />
+                <Cell value={r.studentPubs} reported={r.reported.undergradArticles} href={reportingListUrl(r.year, 'studentPubs')} />
                 <Cell value={r.studentAuthors} reported={r.reported.undergradAuthors} />
                 <Cell value={r.reuPubs} />
                 <Cell value={r.reuAuthors} />
