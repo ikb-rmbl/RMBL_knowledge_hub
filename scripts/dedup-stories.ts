@@ -63,7 +63,8 @@ async function main() {
 
     // Oral histories are RMBL-owned transcripts, not syndicated news: every
     // pass below would misfire on them (no "RMBL" in the text, shared titles).
-    const { rows: ohRows } = await db.query(`SELECT id FROM stories WHERE story_type = 'oral_history'`)
+    // RMBL's own posts (story_type 'rmbl_*', from rmbl.org) are protected for the same reason.
+    const { rows: ohRows } = await db.query(`SELECT id FROM stories WHERE story_type = 'oral_history' OR starts_with(story_type, 'rmbl_')`)
     const protectedIds = new Set<number>(ohRows.map((r: any) => r.id))
     const unprotected = <T extends { id: number }>(rows: T[]) => rows.filter((r) => !protectedIds.has(r.id))
     // Articles a human reviewed as relevant (LLM relevance screen + review) keep pass 4

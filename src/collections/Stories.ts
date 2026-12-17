@@ -35,6 +35,14 @@ export const Stories: CollectionConfig = {
         { label: 'Event Summary', value: 'event_summary' },
         { label: 'News Article', value: 'news_article' },
         { label: 'Other', value: 'other' },
+        // RMBL's own posts from rmbl.org/stories (scripts/ingest-rmbl-stories.ts)
+        { label: "Director's Letter", value: 'rmbl_directors_letter' },
+        { label: 'Science Story', value: 'rmbl_science_story' },
+        { label: 'Voices of RMBL', value: 'rmbl_voices' },
+        { label: 'Staff Spotlight', value: 'rmbl_staff_spotlight' },
+        { label: 'RMBL Field Notes', value: 'rmbl_field_notes' },
+        { label: 'Education Story', value: 'rmbl_education_story' },
+        { label: 'RMBL News', value: 'rmbl_news' },
       ],
     },
     {
