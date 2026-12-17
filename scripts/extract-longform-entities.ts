@@ -354,7 +354,8 @@ async function main() {
     type LongItem = { id: number; collection: string; title: string; docType: string; fullText: string; textLen: number }
     const items: LongItem[] = []
 
-    if (collFilter === 'all' || collFilter === 'publications') {
+    // --ids-file names publications unless --collection=documents says otherwise
+    if (explicitIds ? collFilter !== 'documents' : (collFilter === 'all' || collFilter === 'publications')) {
       const { rows } = await db.query(`
         SELECT id, title, publication_type, full_text, length(full_text) as text_len
         FROM publications
@@ -365,13 +366,13 @@ async function main() {
       for (const r of rows) items.push({ id: r.id, collection: 'publications', title: r.title, docType: r.publication_type, fullText: r.full_text, textLen: r.text_len })
     }
 
-    if (!explicitIds && (collFilter === 'all' || collFilter === 'documents')) {
+    if (explicitIds ? collFilter === 'documents' : (collFilter === 'all' || collFilter === 'documents')) {
       const { rows } = await db.query(`
         SELECT id, title, full_text, length(full_text) as text_len
         FROM documents
-        WHERE full_text IS NOT NULL AND length(full_text) > 120000
+        WHERE full_text IS NOT NULL AND ${explicitIds ? 'id = ANY($1)' : 'length(full_text) > 120000'}
         ORDER BY id
-      `)
+      `, explicitIds ? [explicitIds] : [])
       for (const r of rows) items.push({ id: r.id, collection: 'documents', title: r.title, docType: 'document', fullText: r.full_text, textLen: r.text_len })
     }
 

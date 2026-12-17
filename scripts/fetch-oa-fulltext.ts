@@ -4,9 +4,15 @@
  * The PDF pipeline (download-pdfs → extract-text → load-fulltext) works from
  * the legacy pdf-manifest, keyed by old source ids, so recently discovered or
  * ingested papers never get full text through it. This takes publication ids
- * directly: finds an open-access PDF (every Unpaywall location, repositories
- * first, then the record's own pdf_link), saves it to pdf-staging/publications/pub_<id>.pdf (private
- * archive naming), extracts text with lib/pdf-extract, and stores full_text.
+ * directly and tries, in order:
+ *   1. PubMed Central's article XML (NCBI E-utilities; Europe PMC as fallback) —
+ *      cleaner than PDF text, and PMC refuses scripted PDF downloads anyway.
+ *      Saved as pdf-staging/publications/pub_<id>.pmc.xml.
+ *   2. An open-access PDF: OSTI's accepted manuscript (DOE-funded work — much of
+ *      the SFA and SAIL output), every Unpaywall location (repositories first),
+ *      then the record's own pdf_link. Saved as pub_<id>.pdf (private archive
+ *      naming) and read with lib/pdf-extract.
+ * The text goes to full_text.
  *
  * Text only: pdf_link and served files are untouched, so this stays within the
  * redistribution rules (audit-pdf-rights decides what is served).
@@ -23,6 +29,7 @@ import { join } from 'path'
 import pg from 'pg'
 import { STAGING_DIR, UNPAYWALL_API, UNPAYWALL_EMAIL } from './lib/config.js'
 import { extractText } from './lib/pdf-extract.js'
+import { jatsToText } from './lib/jats-text.js'
 
 const args = process.argv.slice(2)
 const dryRun = args.includes('--dry-run')
@@ -48,6 +55,51 @@ async function oaLocations(doi: string): Promise<string[]> {
     return []
   } finally {
     await new Promise((r) => setTimeout(r, 120)) // Unpaywall's polite rate
+  }
+}
+
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+async function getText(url: string): Promise<string | null> {
+  try {
+    const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(60_000) })
+    return res.ok ? await res.text() : null
+  } catch {
+    return null
+  }
+}
+
+/** Article XML from PubMed Central, when the paper is there and its publisher
+ *  allows XML (otherwise PMC serves a stub with no body, and jatsToText says so). */
+async function pmcXml(doi: string): Promise<{ xml: string; text: string; source: string } | null> {
+  const conv = await getText(`https://pmc.ncbi.nlm.nih.gov/tools/idconv/api/v1/articles/?ids=${encodeURIComponent(doi)}&format=json&tool=rmbl-knowledge-commons`)
+  await pause(400) // NCBI allows 3 requests/s without a key
+  let pmcid: string | null = null
+  try { pmcid = JSON.parse(conv ?? '{}').records?.[0]?.pmcid ?? null } catch { /* not JSON */ }
+  if (!pmcid) return null
+  const sources: [string, string][] = [
+    ['pmc.ncbi.nlm.nih.gov', `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=${pmcid.replace(/^PMC/, '')}&rettype=xml&tool=rmbl-knowledge-commons`],
+    ['europepmc.org', `https://www.ebi.ac.uk/europepmc/webservices/rest/${pmcid}/fullTextXML`],
+  ]
+  for (const [source, url] of sources) {
+    const xml = await getText(url)
+    await pause(400)
+    const text = xml ? jatsToText(xml) : null
+    if (xml && text && text.length >= MIN_TEXT) return { xml, text, source }
+  }
+  return null
+}
+
+/** OSTI's full-text link for a DOI: the accepted manuscript DOE requires its grantees to deposit. */
+async function ostiLocations(doi: string): Promise<string[]> {
+  const body = await getText(`https://www.osti.gov/api/v1/records?doi=${encodeURIComponent(doi)}`)
+  await pause(500)
+  try {
+    return (JSON.parse(body ?? '[]') as any[])
+      .filter((r) => String(r.doi ?? '').toLowerCase() === doi.toLowerCase())
+      .flatMap((r) => (r.links ?? []).filter((l: any) => l.rel === 'fulltext').map((l: any) => String(l.href)))
+  } catch {
+    return []
   }
 }
 
@@ -78,9 +130,21 @@ async function main() {
     for (const p of todo) {
       const path = join(dir, `pub_${p.id}.pdf`)
       let source = existsSync(path) ? 'staged' : ''
+      if (!source && p.doi) {
+        const pmc = await pmcXml(p.doi)
+        if (pmc) {
+          if (!dryRun) {
+            writeFileSync(join(dir, `pub_${p.id}.pmc.xml`), pmc.xml)
+            await db.query(`UPDATE publications SET full_text = $1, updated_at = now() WHERE id = $2`, [pmc.text.replace(/\u0000/g, ''), p.id])
+          }
+          tally.stored++
+          console.log(`  ${p.id}: ${pmc.text.length} chars (article XML) from ${pmc.source}`)
+          continue
+        }
+      }
       if (!source) {
         const candidates: string[] = []
-        if (p.doi) candidates.push(...(await oaLocations(p.doi)))
+        if (p.doi) candidates.push(...(await ostiLocations(p.doi)), ...(await oaLocations(p.doi)))
         if (p.pdf_link && /^https?:/.test(p.pdf_link)) candidates.push(p.pdf_link)
         for (const url of candidates) {
           const buf = await download(url)
