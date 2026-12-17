@@ -135,7 +135,7 @@ async function queryDataOne(opts: DiscoveryOpts): Promise<DataOneResult[]> {
   let total = Infinity
 
   while (start < total) {
-    const url = `${DATAONE_SOLR}?q=${q}${fq}${sinceFilter}&fl=${DATAONE_SOLR_FIELDS}&rows=${DATAONE_PAGE_SIZE}&start=${start}&wt=json&sort=datePublished+desc`
+    const url = `${DATAONE_SOLR}?q=${q}${fq}${sinceFilter}&fl=${DATAONE_SOLR_FIELDS}&rows=${DATAONE_PAGE_SIZE}&start=${start}&wt=json&sort=dateUploaded+desc`  // DataONE no longer sorts on datePublished (now a date-range field → HTTP 400)
     const res = await fetch(url)
     if (!res.ok) throw new Error(`DataONE query failed: ${res.status}`)
     const data = await res.json()
@@ -430,7 +430,8 @@ async function queryZenodo(opts: DiscoveryOpts): Promise<ZenodoHit[]> {
       sort: 'mostrecent',
     })
 
-    const res = await fetch(`${ZENODO_API}?${params.toString()}`)
+    // Zenodo answers the default Node user agent with 403; it wants a client that names itself
+    const res = await fetch(`${ZENODO_API}?${params.toString()}`, { headers: { 'User-Agent': 'RMBL-Knowledge-Commons/1.0 (dataset discovery)', Accept: 'application/json' } })
     if (!res.ok) {
       const body = await res.text()
       console.warn(`  Zenodo query failed (page ${page}): ${res.status} ${body.slice(0, 200)}`)
