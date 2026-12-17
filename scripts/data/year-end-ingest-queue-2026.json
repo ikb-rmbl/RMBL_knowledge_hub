@@ -1,0 +1,628 @@
+{
+  "description": "Hand-collected items waiting for the year-end discovery + ingest run. Read by scripts/ingest-curated-papers.ts --input=<this file> (item fields: scripts/lib/ingest-queue.ts). Checked absent from publications, documents and duplicate_tombstones on local and Neon (title trigram + DOI) on the 'checked' date; the script re-checks at run time. status: queued = ingest; hold = needs a decision first. rmblResearch absent = unreviewed. A PDF is attached only once pdfRightsBasis is set. 'documents' go to the Documents collection: full text from the PDF, which stays linked at its source.",
+  "checked": "2026-12-15",
+  "sources": {
+    "2019-RMBL-pollination-papers": "https://rmbl.org/wp-content/uploads/2019/06/2019-RMBL-pollination-papers.pdf (David Inouye's EndNote export, current to May 2019; 252 citations, 238 already in the Commons). Dropped 2026-12-16 as strays in the EndNote file, not RMBL work — do not re-queue: Stout et al. 2000 (Linaria vulgaris), Sardiñas & Kremen 2015, Tölke et al. 2018.",
+    "colorado-river-science-wiki": "https://coloradoriverscience.org/New_research and its Zotero library (zotero.org/groups/4274378), surveyed 2026-12-16: 1,117 publications, 52 already in the Commons. Queued here: the ones about the Gunnison Basin / East River that the Commons lacks. Full tiered list: scripts/output/colorado-river-science-wiki/publication-candidates.csv (regenerate from the Zotero API).",
+    "colorado-river-science-wiki-tier2": "Same survey as colorado-river-science-wiki: the 30 Colorado-mountain-headwaters papers (snow, forest, groundwater hydrology; not about the Gunnison Basin itself) that share two or more authors with established RMBL researchers. Chosen by Ian 2026-12-16 out of 185 such papers; the other 155 were left out."
+  },
+  "items": [
+    {
+      "citation": "Macior, L. W. (1974). Pollination ecology of the Front Range of the Colorado Rocky Mountains. Melanderia (Washington State Entomological Society).",
+      "year": 1974,
+      "title": "Pollination ecology of the Front Range of the Colorado Rocky Mountains",
+      "doi": null,
+      "pdfSource": "https://rmbl.org/wp-content/uploads/2019/01/Macior1974Melanderia.pdf",
+      "pdfLocal": "scripts/output/pollination-list/pdfs/Macior1974Melanderia.pdf",
+      "status": "queued",
+      "notes": "Out of print. 65-page OCR'd scan by David Inouye incl. a few pages of his own analyses. Volume number not yet read off the scan. Front Range study, not RMBL research — set rmbl_research deliberately. Ian cleared hosting 2026-12-16 (rmbl.org already served it).",
+      "journal": "Melanderia",
+      "publicationType": "article",
+      "authors": [
+        {
+          "family": "Macior",
+          "given": "Lazarus Walter"
+        }
+      ],
+      "pdfRightsBasis": "rmbl_served"
+    },
+    {
+      "citation": "Wright, A., Boyd, C. L., Bowers, M. D. and Scott, V. L. (2017). The Bumble Bees of Colorado: A Pictorial Identification and Information Guide. University of Colorado Museum of Natural History.",
+      "year": 2017,
+      "title": "The Bumble Bees of Colorado: A Pictorial Identification and Information Guide",
+      "doi": null,
+      "pdfSource": "https://rmbl.org/wp-content/uploads/2019/06/thebumblebeesofcolorado2017.pdf",
+      "pdfLocal": "scripts/output/pollination-list/pdfs/thebumblebeesofcolorado2017.pdf",
+      "status": "queued",
+      "notes": "Out of print. 71 pages, dated 2017-02-01. Statewide guide, not RMBL research — set rmbl_research deliberately. Ian cleared hosting 2026-12-16 (rmbl.org already served it).",
+      "publicationType": "book",
+      "authors": [
+        {
+          "family": "Wright",
+          "given": "Abigail"
+        },
+        {
+          "family": "Boyd",
+          "given": "Crystal L."
+        },
+        {
+          "family": "Bowers",
+          "given": "M. Deane"
+        },
+        {
+          "family": "Scott",
+          "given": "Virginia L."
+        }
+      ],
+      "pdfRightsBasis": "rmbl_served"
+    },
+    {
+      "citation": "Boggs, C. L. and D. W. Inouye (2000). \"Weather-driven resource availability controls butterfly population dynamics.\" Abstracts of the 85th Annual Meeting, Ecological Society of America.",
+      "year": 2000,
+      "title": "Weather-driven resource availability controls butterfly population dynamics",
+      "doi": null,
+      "source": "2019-RMBL-pollination-papers",
+      "status": "hold",
+      "notes": "Conference abstract, no DOI. Decide whether abstracts belong."
+    },
+    {
+      "citation": "Galen, C. (1983). \"The effects of nectar thieving ants on seedset in floral scent morphs of Polemonium viscosum.\" Oikos 41: 245-249.",
+      "year": 1983,
+      "title": "The effects of nectar thieving ants on seedset in floral scent morphs of Polemonium viscosum",
+      "doi": "10.2307/3544271",
+      "source": "2019-RMBL-pollination-papers",
+      "status": "queued",
+      "notes": "",
+      "rmblResearch": "yes"
+    },
+    {
+      "citation": "Hainsworth, F. R., et al. (1984). \"Pollination and pre-dispersal seed predation: net effects on reproduction and inflorescence characteristics in Ipomopsis aggregata.\" Oecologia 63: 405-409.",
+      "year": 1984,
+      "title": "Pollination and pre-dispersal seed predation: net effects on reproduction and inflorescence characteristics in Ipomopsis aggregata",
+      "doi": "10.1007/bf00390673",
+      "source": "2019-RMBL-pollination-papers",
+      "status": "queued",
+      "notes": "",
+      "rmblResearch": "yes"
+    },
+    {
+      "citation": "Inouye, D. W. and F. E. Wielgolaski (2003). High altitude climates. Phenology: an Integrative Environmental Science. M. D. Schwartz. PO Box 17/3300 AA Dordrecht/Netherlands, Kluwer Academic Publ: 195-214.",
+      "year": 2003,
+      "title": "High altitude climates",
+      "doi": "10.1007/978-94-007-0632-3_13",
+      "source": "2019-RMBL-pollination-papers",
+      "status": "queued",
+      "notes": "",
+      "rmblResearch": "yes"
+    },
+    {
+      "citation": "Kearns, C. A. and D. W. Inouye (1993). \"Pistil-packing flies.\" Natural History 102: 30-37.",
+      "year": 1993,
+      "title": "Pistil-packing flies",
+      "doi": null,
+      "source": "2019-RMBL-pollination-papers",
+      "status": "queued",
+      "notes": "No DOI found on CrossRef; Natural History magazine article.",
+      "journal": "Natural History",
+      "publicationType": "article",
+      "rmblResearch": "yes",
+      "authors": [
+        {
+          "family": "Kearns",
+          "given": "Carol A."
+        },
+        {
+          "family": "Inouye",
+          "given": "David W."
+        }
+      ]
+    },
+    {
+      "citation": "Wolf, L. L. and F. R. Hainsworth (1986). \"Information and hummingbird foraging at individual inflorescences of Ipomopsis aggregata.\" Oikos 46: 15-22.",
+      "year": 1986,
+      "title": "Information and hummingbird foraging at individual inflorescences of Ipomopsis aggregata",
+      "doi": "10.2307/3565374",
+      "source": "2019-RMBL-pollination-papers",
+      "status": "queued",
+      "notes": "",
+      "rmblResearch": "yes"
+    },
+    {
+      "citation": "Zimmerman, M. (1987). \"Reproduction in Polemonium: factors influencing outbreeding potential.\" Oecologia 72: 624- 632.",
+      "year": 1987,
+      "title": "Reproduction in Polemonium: factors influencing outbreeding potential",
+      "doi": "10.1007/bf00378992",
+      "source": "2019-RMBL-pollination-papers",
+      "status": "queued",
+      "notes": "",
+      "rmblResearch": "yes"
+    },
+    {
+      "citation": "Zimmerman, M. (1988). \"Pollination biology of montane plants: relationship between rate of nectar production and standing crop.\" American Midland Naturalist 120: 50-57.",
+      "year": 1988,
+      "title": "Pollination biology of montane plants: relationship between rate of nectar production and standing crop",
+      "doi": "10.2307/2425886",
+      "source": "2019-RMBL-pollination-papers",
+      "status": "queued",
+      "notes": "",
+      "rmblResearch": "yes"
+    },
+    {
+      "citation": "Zimmerman, M. and G. H. Pyke (1986). \"Reproduction in Polemonium: patterns and implications of floral nectar production and standing crops.\" American Journal of Botany 73: 1405-1415.",
+      "year": 1986,
+      "title": "Reproduction in Polemonium: patterns and implications of floral nectar production and standing crops",
+      "doi": "10.1002/j.1537-2197.1986.tb10886.x",
+      "source": "2019-RMBL-pollination-papers",
+      "status": "queued",
+      "notes": "",
+      "rmblResearch": "yes"
+    },
+    {
+      "citation": "Zimmerman, M. and G. H. Pyke (1988). \"Experimental manipulations of Polemonium foliosissimum: effects on subsequent nectar production, seed production and growth.\" Journal of Ecology 76: 777-789.",
+      "year": 1988,
+      "title": "Experimental manipulations of Polemonium foliosissimum: effects on subsequent nectar production, seed production and growth",
+      "doi": "10.2307/2260573",
+      "source": "2019-RMBL-pollination-papers",
+      "status": "queued",
+      "notes": "",
+      "rmblResearch": "yes"
+    },
+    {
+      "citation": "Zimmerman, M. and G. H. Pyke (1988). \"Reproduction in Polemonium: assessing the factors limiting seed set.\" American Naturalist 131: 732-738.",
+      "year": 1988,
+      "title": "Reproduction in Polemonium: assessing the factors limiting seed set",
+      "doi": "10.1086/284815",
+      "source": "2019-RMBL-pollination-papers",
+      "status": "queued",
+      "notes": "",
+      "rmblResearch": "yes"
+    },
+    {
+      "citation": "Cramblitt, John; Carroll, Rosemary W. H.; Lundquist, Jessica D. (2026). Cold‐Air Pooling and Temperature‐Elevation Mapping in a Colorado Watershed. Journal of Geophysical Research: Atmospheres",
+      "year": 2026,
+      "title": "Cold‐Air Pooling and Temperature‐Elevation Mapping in a Colorado Watershed",
+      "doi": "10.1029/2025jd045697",
+      "source": "colorado-river-science-wiki",
+      "status": "queued",
+      "notes": "Mentions: east river"
+    },
+    {
+      "citation": "Jackson, Robert; O’Brien, Joseph; Grover, Maxwell; Sherman, Zachary; Collis, Scott; Raut, Bhupendra A.; Tuftedal, Matt; Theisen, Adam (2026). Surface Quantitative Precipitation Estimates (SQUIRE) of Snow Water Equivalent from the Surface Atmospheric Integrated Field Laboratory. Journal of Atmospheric and Oceanic Technology",
+      "year": 2026,
+      "title": "Surface Quantitative Precipitation Estimates (SQUIRE) of Snow Water Equivalent from the Surface Atmospheric Integrated Field Laboratory",
+      "doi": "10.1175/jtech-d-25-0023.1",
+      "source": "colorado-river-science-wiki",
+      "status": "queued",
+      "notes": "Mentions: sail"
+    },
+    {
+      "citation": "Matrosov, Sergey (2026). Observationally-based relations among the water cycle parameters during snowfall events in the upper Colorado River basin. NOAA Physical Sciences Laboratory",
+      "year": 2026,
+      "title": "Observationally-based relations among the water cycle parameters during snowfall events in the upper Colorado River basin",
+      "doi": "10.25923/e4cf-8f37",
+      "source": "colorado-river-science-wiki",
+      "status": "queued",
+      "notes": "Mentions: east river;gunnison",
+      "authors": [
+        {
+          "family": "Matrosov",
+          "given": "Sergey"
+        }
+      ],
+      "journal": "NOAA Physical Sciences Laboratory",
+      "publicationType": "other"
+    },
+    {
+      "citation": "Mekonnen, Zelalem A; Bouskill, Nicholas; Sprenger, Matthias; Dafflon, Baptiste; Tang, Jinyun; Falco, Nicola; Arora, Bhavna; Wu, Yuxin (2026). Topographic controls on montane forest vulnerability to drought in the East River Watershed, Colorado. Environmental Research Letters",
+      "year": 2026,
+      "title": "Topographic controls on montane forest vulnerability to drought in the East River Watershed, Colorado",
+      "doi": "10.1088/1748-9326/aec581",
+      "source": "colorado-river-science-wiki",
+      "status": "queued",
+      "notes": "Mentions: east river;snodgrass"
+    },
+    {
+      "citation": "Tillman, Fred D.; Masbruch, Melissa D.; Knight, Jacob E.; Engott, John A.; Lopez, Samuel F.; Miller, Matthew P.; Longley, Patrick C.; Jones, Casey J. (2026). Response of streamflow and groundwater systems in Colorado River basin headwaters to projected climate change. PLOS Water",
+      "year": 2026,
+      "title": "Response of streamflow and groundwater systems in Colorado River basin headwaters to projected climate change",
+      "doi": "10.1371/journal.pwat.0000632",
+      "source": "colorado-river-science-wiki",
+      "status": "queued",
+      "notes": "Mentions: gunnison"
+    },
+    {
+      "citation": "Dougherty, Erin M.; Tessendorf, Sarah A.; DeCastro, Amy (2025). Historical Warming and Drying in Colorado and Their Impact on Cool-Season Precipitation and Snow. Journal of Hydrometeorology",
+      "year": 2025,
+      "title": "Historical Warming and Drying in Colorado and Their Impact on Cool-Season Precipitation and Snow",
+      "doi": "10.1175/jhm-d-24-0153.1",
+      "source": "colorado-river-science-wiki",
+      "status": "queued",
+      "notes": "Mentions: gunnison"
+    },
+    {
+      "citation": "King, Tyler V.; Bean, Robert A.; Walton‐Day, Katherine; Mast, M. Alisa; Gohring, Evan J.; Gidley, Rachel G.; Day, Natalie K.; Gibney, Nicole D. (2025). Remote Sensing of Chlorophyll a and Temperature to Support Algal Bloom Monitoring in Blue Mesa Reservoir, Colorado. JAWRA Journal of the American Water Resources Association",
+      "year": 2025,
+      "title": "Remote Sensing of Chlorophyll a and Temperature to Support Algal Bloom Monitoring in Blue Mesa Reservoir, Colorado",
+      "doi": "10.1111/1752-1688.70038",
+      "source": "colorado-river-science-wiki",
+      "status": "queued",
+      "notes": "Mentions: blue mesa"
+    },
+    {
+      "citation": "McCleskey, R. Blaine; Cravotta, Charles A.; Miller, Matthew P.; Chapin, Tanner W.; Tillman, Fred; Keith, Gabrielle L. (2025). Specific conductance and water type as a proxy model for salinity and total dissolved solids measurements in the Upper Colorado River Basin. Applied Geochemistry",
+      "year": 2025,
+      "title": "Specific conductance and water type as a proxy model for salinity and total dissolved solids measurements in the Upper Colorado River Basin",
+      "doi": "10.1016/j.apgeochem.2025.106358",
+      "source": "colorado-river-science-wiki",
+      "status": "queued",
+      "notes": "Mentions: gunnison"
+    },
+    {
+      "citation": "Schwat (2025). Estimating snow sublimation in complex terrain: a season of intensive field measurements and the role of vertical water vapor flux divergence.",
+      "year": 2025,
+      "title": "Estimating snow sublimation in complex terrain: a season of intensive field measurements and the role of vertical water vapor flux divergence",
+      "doi": "10.1175/jhm-d-25-0022.1",
+      "source": "colorado-river-science-wiki",
+      "status": "queued",
+      "notes": "Mentions: east river;sublimation of snow"
+    },
+    {
+      "citation": "Heflin, Stella; Abel, Mimi; Biswas, Sounak; Morales, Annareli; Cifelli, Rob; Sedlar, Joseph; Feldman, Daniel; Chandrasekar, V. (2024). X-Band Radar and Surface-Based Observations of Cold-Season Precipitation in Western Colorado’s Complex Terrain. Journal of Hydrometeorology",
+      "year": 2024,
+      "title": "X-Band Radar and Surface-Based Observations of Cold-Season Precipitation in Western Colorado’s Complex Terrain",
+      "doi": "10.1175/jhm-d-23-0147.1",
+      "source": "colorado-river-science-wiki",
+      "status": "queued",
+      "notes": "Mentions: east river;sail;splash;surface atmosphere integrated field laboratory"
+    },
+    {
+      "citation": "Perkins, Dustin W.; Wight, Aneth; Wondzell, Mark; Friedman, Jonathan M. (2024). Riparian Vegetated Area in Pre-Dam, Post-Dam, and Environmental Flow Periods in Canyonlands National Park From 1940 to 2022. River Research and Applications",
+      "year": 2024,
+      "title": "Riparian Vegetated Area in Pre-Dam, Post-Dam, and Environmental Flow Periods in Canyonlands National Park From 1940 to 2022",
+      "doi": "10.1002/rra.4395",
+      "source": "colorado-river-science-wiki",
+      "status": "hold",
+      "notes": "Canyonlands riparian study; Blue Mesa Dam mentioned only as an upstream control. Probably out of scope."
+    },
+    {
+      "citation": "Hooley‐Underwood, Zachary E.; Thompson, Kevin G.; Bestgen, Kevin R. (2021). Razorback Sucker Spawning in an Intermittent Colorado Tributary. North American Journal of Fisheries Management",
+      "year": 2021,
+      "title": "Razorback Sucker Spawning in an Intermittent Colorado Tributary",
+      "doi": "10.1002/nafm.10623",
+      "source": "colorado-river-science-wiki",
+      "status": "queued",
+      "notes": "Mentions: gunnison"
+    },
+    {
+      "citation": "Woodhouse, Connie A. (2003). A 431-yr reconstruction of western Colorado snowpack from tree rings. Journal of Climate",
+      "year": 2003,
+      "title": "A 431-yr reconstruction of western Colorado snowpack from tree rings",
+      "doi": null,
+      "source": "colorado-river-science-wiki",
+      "status": "queued",
+      "notes": "Mentions: gunnison",
+      "authors": [
+        {
+          "family": "Woodhouse",
+          "given": "Connie A."
+        }
+      ],
+      "journal": "Journal of Climate",
+      "publicationType": "article"
+    },
+    {
+      "citation": "Currier, William Ryan; Abel, Mimi Rose; Smith, Rebecca; Prairie, Jim; Baker, Sarah; Butler, Alan; Gutmann, Ethan D. (2026). Scale- and Seasonal-Dependent Sensitivity of Hydrologic Projections in the Colorado River Basin to Different Downscaling Methods. Journal of Hydrometeorology",
+      "year": 2026,
+      "title": "Scale- and Seasonal-Dependent Sensitivity of Hydrologic Projections in the Colorado River Basin to Different Downscaling Methods",
+      "doi": "10.1175/jhm-d-25-0155.1",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "3 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Herbert, Jordan N.; Raleigh, Mark S.; Small, Eric E. (2026). Random forest derived snow water equivalent and depth for Colorado and California mountains, 2001–2026. Scientific Data",
+      "year": 2026,
+      "title": "Random forest derived snow water equivalent and depth for Colorado and California mountains, 2001–2026",
+      "doi": "10.1038/s41597-026-08796-7",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "2 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Nagamoto, Emily; Ombadi, Mohammed; Ciulla, Fabio; Willard, Jared D.; Carroll, Rosemary W. H.; Varadharajan, Charuleka (2026). Widespread drought-driven declines in streamflows and water quality in the Upper Colorado River Basin during 1998-2022. Communications Earth & Environment",
+      "year": 2026,
+      "title": "Widespread drought-driven declines in streamflows and water quality in the Upper Colorado River Basin during 1998-2022",
+      "doi": "10.1038/s43247-026-03890-5",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "2 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Small, Eric E.; Raleigh, Mark S.; Herbert, Jordan N. (2026). Measure Less, Map More: Using Machine Learning, Physiography, and Prior Depth Maps to Extrapolate In‐Swath Snow Depth Measurements Across Mountain Basins. Geophysical Research Letters",
+      "year": 2026,
+      "title": "Measure Less, Map More: Using Machine Learning, Physiography, and Prior Depth Maps to Extrapolate In‐Swath Snow Depth Measurements Across Mountain Basins",
+      "doi": "10.1029/2026gl121711",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "2 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Brooks, Paul D.; Solomon, D. Kip; Kampf, Stephanie; Warix, Sara; Bern, Carleton; Barnard, David; Barnard, Holly R.; Carling, Gregory T. (2025). Groundwater dominates snowmelt runoff and controls streamflow efficiency in the western United States. Communications Earth & Environment",
+      "year": 2025,
+      "title": "Groundwater dominates snowmelt runoff and controls streamflow efficiency in the western United States",
+      "doi": "10.1038/s43247-025-02303-3",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "2 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Carey, Cayelan; Deemer, Bridget; Gibney, Nicole; Hoffman, Kathryn; Lofton, Mary; Carey, Cayelan; Deemer, Bridget; Gibney, Nicole (2025). Assessing risk for enhanced cyanobacteria, phytoplankton, and pathogens with changes in water level regime with potential application to Lake Powell and Lake Mead: A mixed methods literature review. National Park Service",
+      "year": 2025,
+      "title": "Assessing risk for enhanced cyanobacteria, phytoplankton, and pathogens with changes in water level regime with potential application to Lake Powell and Lake Mead: A mixed methods literature review",
+      "doi": "10.36967/2307521",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "2 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Currier, William Ryan; McCrary, Rachel; Abel, Mimi Rose; Eidhammer, Trude; Kruyt, Bert; Smith, Abigail; Enzminger, Thomas; Mahoney, Kelly (2025). End-of-Century Changes in Orographic Precipitation with the Intermediate Complexity Atmospheric Research Model over the Western United States. Journal of Hydrometeorology",
+      "year": 2025,
+      "title": "End-of-Century Changes in Orographic Precipitation with the Intermediate Complexity Atmospheric Research Model over the Western United States",
+      "doi": "10.1175/jhm-d-24-0071.1",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "3 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Herbert, J. N.; Raleigh, M. S.; Small, E. E. (2025). Using a Random Forest Model to Combine Airborne Lidar and Snotel Data for Daily Estimates of Snow Depth Across Mountain Drainage Basins of Colorado. Water Resources Research",
+      "year": 2025,
+      "title": "Using a Random Forest Model to Combine Airborne Lidar and Snotel Data for Daily Estimates of Snow Depth Across Mountain Drainage Basins of Colorado",
+      "doi": "10.1029/2024wr039775",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "2 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Raleigh, Mark S.; Small, Eric E.; Bair, Edward H.; Wobus, Cameron; Rittger, Karl (2025). Snow monitoring at strategic locations improves water supply forecasting more than basin-wide mapping. Communications Earth & Environment",
+      "year": 2025,
+      "title": "Snow monitoring at strategic locations improves water supply forecasting more than basin-wide mapping",
+      "doi": "10.1038/s43247-025-02660-z",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "2 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Aspen Global Change Institute; Vano, Julie; Petach, Tanya; Deems, Jeffrey; Raleigh, Mark S.; Arnott, James; Osenga, Elise; Hamman, Joseph (2024). A Collaborative, In Situ Mountain Hydrology NASA Test Bed. Aspen Global Change Institute",
+      "year": 2024,
+      "title": "A Collaborative, In Situ Mountain Hydrology NASA Test Bed",
+      "doi": "10.69925/vcbq9771",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "2 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Currier, William Ryan; Wood, Andrew W.; Mizukami, Naoki; Nijssen, Bart; Hamman, Joseph J.; Gutmann, Ethan D. (2023). Vegetation Representation Influences Projected Streamflow Changes in the Colorado River Basin. Journal of Hydrometeorology",
+      "year": 2023,
+      "title": "Vegetation Representation Influences Projected Streamflow Changes in the Colorado River Basin",
+      "doi": "10.1175/jhm-d-22-0143.1",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "2 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Tran, Hoang; Zhang, Jun; O’Neill, Mary Michael; Ryken, Anna; Condon, Laura E.; Maxwell, Reed M. (2022). A hydrological simulation dataset of the Upper Colorado River Basin from 1983 to 2019. Scientific Data",
+      "year": 2022,
+      "title": "A hydrological simulation dataset of the Upper Colorado River Basin from 1983 to 2019",
+      "doi": "10.1038/s41597-022-01123-w",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "2 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Siirila-Woodburn, Erica R.; Rhoades, Alan M.; Hatchett, Benjamin J.; Huning, Laurie S.; Szinai, Julia; Tague, Christina; Nico, Peter S.; Feldman, Daniel R. (2021). A low-to-no snow future and its impacts on water resources in the western United States. Nature Reviews Earth & Environment",
+      "year": 2021,
+      "title": "A low-to-no snow future and its impacts on water resources in the western United States",
+      "doi": "10.1038/s43017-021-00219-y",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "3 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Rateb, Ashraf; Scanlon, Bridget R.; Pool, Donald R.; Sun, Alexander; Zhang, Zizhan; Chen, Jianli; Clark, Brian; Faunt, Claudia C. (2020). Comparison of Groundwater Storage Changes From GRACE Satellites With Monitoring and Modeling of Major U.S. Aquifers. Water Resources Research",
+      "year": 2020,
+      "title": "Comparison of Groundwater Storage Changes From GRACE Satellites With Monitoring and Modeling of Major U.S. Aquifers",
+      "doi": "10.1029/2020wr027556",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "2 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Tran, Hoang; Zhang, Jun; Cohard, Jean‐Martial; Condon, Laura E.; Maxwell, Reed M. (2020). Simulating Groundwater‐Streamflow Connections in the Upper Colorado River Basin. Groundwater",
+      "year": 2020,
+      "title": "Simulating Groundwater‐Streamflow Connections in the Upper Colorado River Basin",
+      "doi": "10.1111/gwat.13000",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "2 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Plucinski, Brian; Sun, Yan; Wang, S.-Y. Simon; Gillies, Robert R.; Eklund, James; Wang, Chih-Chia (2019). Feasibility of Multi-Year Forecast for the Colorado River Water Supply: Time Series Modeling. Water",
+      "year": 2019,
+      "title": "Feasibility of Multi-Year Forecast for the Colorado River Water Supply: Time Series Modeling",
+      "doi": "10.3390/w11122433",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "2 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Henn, Brian; Newman, Andrew J.; Livneh, Ben; Daly, Christopher; Lundquist, Jessica D. (2018). An assessment of differences in gridded precipitation datasets in complex terrain. Journal of Hydrology",
+      "year": 2018,
+      "title": "An assessment of differences in gridded precipitation datasets in complex terrain",
+      "doi": "10.1016/j.jhydrol.2017.03.008",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "2 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Liu, Changhai; Ikeda, Kyoko; Rasmussen, Roy; Barlage, Mike; Newman, Andrew J.; Prein, Andreas F.; Chen, Fei; Chen, Liang (2017). Continental-scale convection-permitting modeling of the current and future climate of North America. Climate Dynamics",
+      "year": 2017,
+      "title": "Continental-scale convection-permitting modeling of the current and future climate of North America",
+      "doi": "10.1007/s00382-016-3327-9",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "3 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Foster, Lauren M.; Bearup, Lindsay A.; Molotch, Noah P.; Brooks, Paul; Maxwell, Reed M. (2016). Energy budget increases reduce mean streamflow more than snow–rain transitions: using integrated modeling to isolate climate change impacts on Rocky Mountain hydrology. Environmental Research Letters",
+      "year": 2016,
+      "title": "Energy budget increases reduce mean streamflow more than snow–rain transitions: using integrated modeling to isolate climate change impacts on Rocky Mountain hydrology",
+      "doi": "10.1088/1748-9326/11/4/044015",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "3 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Mizukami, Naoki; Clark, Martyn P.; Gutmann, Ethan D.; Mendoza, Pablo A.; Newman, Andrew J.; Nijssen, Bart; Livneh, Ben; Hay, Lauren E. (2016). Implications of the Methodological Choices for Hydrologic Portrayals of Climate Change over the Contiguous United States: Statistically Downscaled Forcing Data and Hydrologic Models. Journal of Hydrometeorology",
+      "year": 2016,
+      "title": "Implications of the Methodological Choices for Hydrologic Portrayals of Climate Change over the Contiguous United States: Statistically Downscaled Forcing Data and Hydrologic Models",
+      "doi": "10.1175/jhm-d-14-0187.1",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "2 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Lundquist, Jessica D.; Hughes, Mimi; Henn, Brian; Gutmann, Ethan D.; Livneh, Ben; Dozier, Jeff; Neiman, Paul (2015). High-elevation precipitation patterns: using snow measurements to assess daily gridded datasets across the Sierra Nevada, California. Journal of Hydrometeorology",
+      "year": 2015,
+      "title": "High-elevation precipitation patterns: using snow measurements to assess daily gridded datasets across the Sierra Nevada, California",
+      "doi": "10.1175/jhm-d-15-0019.1",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "2 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Newman, Andrew J.; Clark, Martyn P.; Craig, Jason; Nijssen, Bart; Wood, Andrew W.; Gutmann, Ethan D.; Mizukami, Naoki; Brekke, Levi (2015). Gridded ensemble precipitation and temperature estimates for the contiguous United States. Journal of Hydrometeorology",
+      "year": 2015,
+      "title": "Gridded ensemble precipitation and temperature estimates for the contiguous United States",
+      "doi": "10.1175/jhm-d-15-0026.1",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "2 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Scanlon, Bridget R.; Zhang, Zizhan; Reedy, Robert C.; Pool, Donald R.; Save, Himanshu; Long, Di; Chen, Jianli; Wolock, David M. (2015). Hydrologic implications of GRACE satellite data in the Colorado River Basin. Water Resources Research",
+      "year": 2015,
+      "title": "Hydrologic implications of GRACE satellite data in the Colorado River Basin",
+      "doi": "10.1002/2015wr018090",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "2 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Bearup, Lindsay A.; Maxwell, Reed M.; Clow, David W.; McCray, John E. (2014). Hydrological effects of forest transpiration loss in bark beetle-impacted watersheds. Nature Climate Change",
+      "year": 2014,
+      "title": "Hydrological effects of forest transpiration loss in bark beetle-impacted watersheds",
+      "doi": "10.1038/nclimate2198",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "2 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Rasmussen, Roy; Ikeda, Kyoko; Liu, Changhai; Gochis, David; Clark, Martyn P.; Dai, Aiguo; Gutmann, Ethan D.; Dudhia, Jimy (2014). Climate Change Impacts on the Water Balance of the Colorado Headwaters: High-Resolution Regional Climate Model Simulations. Journal of Hydrometeorology",
+      "year": 2014,
+      "title": "Climate Change Impacts on the Water Balance of the Colorado Headwaters: High-Resolution Regional Climate Model Simulations",
+      "doi": "10.1175/jhm-d-13-0118.1",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "2 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Barsugli, Joseph J.; Vogel, Jason M.; Kaatz, Laurna; Smith, Joel B.; Waage, Marc; Anderson, Christopher J. (2012). Two Faces of Uncertainty: Climate Science and Water Utility Planning Methods. Journal of Water Resources Planning and Management",
+      "year": 2012,
+      "title": "Two Faces of Uncertainty: Climate Science and Water Utility Planning Methods",
+      "doi": "10.1061/(asce)wr.1943-5452.0000188",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "2 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Gutmann, Ethan D.; Rasmussen, Roy M.; Liu, Changhai; Ikeda, Kyoko; Gochis, David J.; Clark, Martyn P.; Dudhia, Jimy; Thompson, Gregory (2012). A comparison of statistical and dynamical downscaling of winter precipitation over complex terrain. Journal of Climate",
+      "year": 2012,
+      "title": "A comparison of statistical and dynamical downscaling of winter precipitation over complex terrain",
+      "doi": "10.1175/2011jcli4109.1",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "2 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Raleigh, Mark S.; Lundquist, Jessica D. (2012). Comparing and combining SWE estimates from the SNOW-17 model using PRISM and SWE reconstruction. Water Resources Research",
+      "year": 2012,
+      "title": "Comparing and combining SWE estimates from the SNOW-17 model using PRISM and SWE reconstruction",
+      "doi": "10.1029/2011wr010542",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "2 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Rasmussen, Roy; Liu, Changhai; Ikeda, Kyoko; Gochis, David; Yates, David; Chen, Fei; Tewari, Mukul; Barlage, Michael (2011). High-resolution coupled climate runoff simulations of seasonal snowfall over Colorado: a process study of current and warmer climate. Journal of Climate",
+      "year": 2011,
+      "title": "High-resolution coupled climate runoff simulations of seasonal snowfall over Colorado: a process study of current and warmer climate",
+      "doi": "10.1175/2010jcli3985.1",
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "2 authors with 3+ RMBL-research papers"
+    },
+    {
+      "citation": "Barsugli, Joseph J.; Anderson, Christopher J.; Smith, Joel B.; Vogel, Jason M. (2009). Options for Improving Climate Modeling to Assist Water Utility Planning for Climate Change. Water Utility Climate Alliance",
+      "year": 2009,
+      "title": "Options for Improving Climate Modeling to Assist Water Utility Planning for Climate Change",
+      "doi": null,
+      "source": "colorado-river-science-wiki-tier2",
+      "status": "queued",
+      "notes": "2 authors with 3+ RMBL-research papers; report, no DOI: ",
+      "authors": [
+        {
+          "family": "Barsugli",
+          "given": "Joseph J."
+        },
+        {
+          "family": "Anderson",
+          "given": "Christopher J."
+        },
+        {
+          "family": "Smith",
+          "given": "Joel B."
+        },
+        {
+          "family": "Vogel",
+          "given": "Jason M."
+        }
+      ],
+      "journal": "Water Utility Climate Alliance",
+      "publicationType": "other"
+    }
+  ],
+  "documents": [
+    {
+      "title": "Record of Decision for the Aspinall Unit Operations Final Environmental Impact Statement",
+      "date": "2012-04",
+      "documentType": "record_of_decision",
+      "sourceUrl": "https://coloradoriverscience.org/File:Reclamation_ROD_2012_Aspinall.pdf",
+      "pdfLink": "https://coloradoriverscience.org/images/5/53/Reclamation_ROD_2012_Aspinall.pdf",
+      "pdfLocal": "scripts/output/colorado-river-science-wiki/pdfs/Reclamation_ROD_2012_Aspinall.pdf",
+      "summary": "Bureau of Reclamation, Upper Colorado Region, April 2012. Record of Decision modifying operations of the Aspinall Unit (Blue Mesa, Morrow Point and Crystal dams on the Gunnison River) to provide higher spring peak flows and moderate base flows for endangered fish in the Gunnison and Colorado rivers.",
+      "source": "colorado-river-science-wiki",
+      "status": "queued"
+    },
+    {
+      "title": "Aspinall Unit Operations Final Environmental Impact Statement, Aspinall Unit, Colorado River Storage Project, Gunnison River, Colorado",
+      "date": "2012-01",
+      "documentType": "environmental_impact_statement",
+      "sourceUrl": "https://coloradoriverscience.org/File:Reclamation_FEIS_2012_Aspinall.pdf",
+      "pdfLink": "https://coloradoriverscience.org/images/b/b4/Reclamation_FEIS_2012_Aspinall.pdf",
+      "pdfLocal": "scripts/output/colorado-river-science-wiki/pdfs/Reclamation_FEIS_2012_Aspinall.pdf",
+      "summary": "Bureau of Reclamation, Upper Colorado Region, Western Colorado Area Office, January 2012. Final environmental impact statement on operating the Aspinall Unit (Blue Mesa, Morrow Point and Crystal dams on the Gunnison River) to avoid jeopardy to endangered fish while meeting the Unit's authorized purposes.",
+      "source": "colorado-river-science-wiki",
+      "status": "queued"
+    }
+  ]
+}

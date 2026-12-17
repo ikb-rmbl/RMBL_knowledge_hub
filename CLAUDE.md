@@ -39,7 +39,7 @@ Unified search platform for environmental knowledge from the Rocky Mountain Biol
 fnm use 22
 npm install
 npm run dev          # Start dev server at http://localhost:3000
-npm run test         # Run unit tests (Vitest, 272 tests across ~15 files)
+npm run test         # Run unit tests (Vitest, 429 tests across ~31 files)
 npm run lint         # ESLint check
 npm run build        # Production build
 npm run pipeline     # Full data pipeline (10 phases)
@@ -172,7 +172,7 @@ scripts/
   update-sources.ts           — Incremental source change detection (pipeline phase 0)
 
   # Discovery (find new items)
-  ingest-curated-papers.ts    — Ingest the hand-curated RMBL papers list (scripts/data/rmbl-curated-papers-2026.json, CrossRef-enriched). Matches by DOI then title trigram; asserts rmbl_research='yes' as an admin curation on matches; inserts the rest (data_source='manual'). Idempotent; --dry-run/--target=neon. Needs pg_trgm (installed on local + Neon).
+  ingest-curated-papers.ts    — Hand-collected papers ingest. Default input: the hand-curated RMBL papers list (scripts/data/rmbl-curated-papers-2026.json, CrossRef-enriched; every row asserts rmbl_research='yes' as an admin curation). `--input=<file>` reads an ingest queue instead (`{items: [...]}`, parsed by lib/ingest-queue.ts; current queue: scripts/data/year-end-ingest-queue-2026.json): per-item rmblResearch (absent = unreviewed), publicationType, authors, status (anything but 'queued' is held), and a PDF. Matches by DOI then title trigram; inserts the rest (data_source='manual'), filling missing metadata from CrossRef by DOI at run time (a failed lookup skips the item). A PDF is attached only with a public pdfRightsBasis: full text extracted, pdf_link → rmbl-hub-pdfs/publications/manual/<Author><Year>_<title-words>.pdf (named from the work — ids differ local vs Neon); `--upload` copies it there. A queue's optional `documents` array goes to the Documents collection (direct SQL): matched by source_url then title, inserted with full text from the PDF (pdfLocal, else downloaded from pdfLink) and provenance.discoveryMethod='manual_entry'; the PDF stays linked at its source, nothing is re-hosted. Idempotent; --dry-run/--target=neon. Needs pg_trgm (installed on local + Neon).
   score-rmbl-research.ts      — RMBL-Research scoring (core in lib/rmbl-research-score.ts): known-author overlap (leave-self-out) + RMBL text markers + project-PI match. --apply writes publications.rmbl_research_score for the triage queue (pipeline LOAD phase runs this automatically; --target=neon for prod); --evaluate reports recall vs curated ground truth (92%@0.5); default writes ranked CSV. Admin sidebar shows the score read-only — sort the review queue by it.
   discover-publications.ts    — Publication discovery via OpenAlex + CrossRef
   discover-datasets.ts        — Dataset discovery (7 repository sources)

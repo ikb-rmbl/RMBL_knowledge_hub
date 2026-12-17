@@ -36,6 +36,8 @@ const DOC_TYPE_LABELS: Record<string, string> = {
   correspondence: 'Correspondence',
   news_article: 'News Article',
   environmental_assessment: 'Environmental Assessment',
+  environmental_impact_statement: 'Environmental Impact Statement',
+  record_of_decision: 'Record of Decision',
   management_plan: 'Management Plan',
   legislation: 'Legislation',
   county_plan: 'County Plan',
