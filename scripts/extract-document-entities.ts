@@ -10,7 +10,7 @@
  * No VLM needed since text extraction is already done.
  *
  * Usage:
- *   npx tsx scripts/extract-document-entities.ts [--dry-run] [--limit=N]
+ *   npx tsx scripts/extract-document-entities.ts [--dry-run] [--limit=N] [--ids-file=ids.txt]
  *
  * Requires: ANTHROPIC_API_KEY
  */
@@ -25,6 +25,9 @@ const args = process.argv.slice(2)
 const dryRun = args.includes('--dry-run')
 const limitArg = args.find((a) => a.startsWith('--limit='))?.split('=')[1]
 const limit = limitArg ? parseInt(limitArg, 10) : Infinity
+// Restrict the run to listed document ids (whitespace-separated); without it every unprocessed document is taken.
+const idsFile = args.find((a) => a.startsWith('--ids-file='))?.split('=')[1]
+const explicitIds = idsFile ? readFileSync(idsFile, 'utf-8').split(/\s+/).filter(Boolean).map(Number) : null
 
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY || ''
 const RESULTS_PATH = `${OUTPUT_DIR}/document-entity-extraction.json`
@@ -273,8 +276,9 @@ async function main() {
       SELECT id, title, full_text, length(full_text) as text_len
       FROM documents
       WHERE full_text IS NOT NULL AND length(full_text) >= 100
+        ${explicitIds ? 'AND id = ANY($1)' : ''}
       ORDER BY id
-    `)
+    `, explicitIds ? [explicitIds] : [])
     console.log(`\n${documents.length} documents with extractable text`)
 
     // Resume support

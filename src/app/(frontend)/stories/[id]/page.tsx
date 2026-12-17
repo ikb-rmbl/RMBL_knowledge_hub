@@ -15,6 +15,14 @@ const STORY_TYPE_LABELS: Record<string, string> = {
   research_summary: 'Research Summary', opinion_editorial: 'Opinion', feature: 'Feature',
   profile: 'Profile', obituary: 'Obituary', legislative: 'Legislative',
   scientific_paper: 'Scientific Paper',
+  // RMBL's own posts from rmbl.org/stories (scripts/lib/rmbl-stories.ts)
+  rmbl_directors_letter: "Director's Letter",
+  rmbl_science_story: 'Science Story',
+  rmbl_voices: 'Voices of RMBL',
+  rmbl_staff_spotlight: 'Staff Spotlight',
+  rmbl_field_notes: 'RMBL Field Notes',
+  rmbl_education_story: 'Education Story',
+  rmbl_news: 'RMBL News',
 }
 
 const ENTITY_SLUG: Record<string, string> = {

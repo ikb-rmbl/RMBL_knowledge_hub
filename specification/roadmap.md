@@ -98,12 +98,82 @@ Living document. Near-term priorities first (added 2026-08-26, internal-metrics 
 
 ---
 
+## Datasets (added 2026-12-17)
+
+Datasets are the least-developed collection relative to what is already extracted for them. State at the year-end 2026 refresh (local): 1,578 datasets; 1,510 with measured variables (2,826 distinct), 1,166 with a DOI, 1,042 with a download link, 1,008 with data-collection years, 767 marked RMBL origin (315 unreviewed), 669 with a spatial extent, 460 with a linked companion paper. Of the 572 RMBL-origin datasets with a DOI (the R-rate denominator), 244 show external re-use and 82 independent re-use. The browse page has place / method / taxon / keyword / format / license / repository facets, a data-years range, and citation + coverage sorts.
+
+### D1. Clean the base
+
+**Why:** Everything below is undermined by duplicate rows and unreviewed provenance. 118 dataset DOIs have more than one row (207 extra copies, created Apr–Sep 2026), which shows as repeated entries in related works and inflates counts. 315 datasets have no `rmbl_origin` decision and there is no review queue for them. GCMD keywords render with escaped characters (`&#x3E;`) and junk values (`CATEGORICAL:NONE`) on detail pages.
+
+**Approach:**
+- Dedup script for datasets keyed on lowercased DOI: keep the row with curation, links and mentions (lowest id as tie-break), re-point `datasets_rels`, `projects_rels`, `entity_mentions`, `dataset_reuse_events` to the survivor, then delete the rest through the tombstone path. Dry-run report first; run per database, after checking that the duplicate rows carry the same ids on Neon.
+- Find out why discovery re-created them: `discover-datasets.ts` dedups against its JSON caches, not the database (same trap as publications — the loader's DOI check should have caught these; check `load-to-payload.ts --collection=datasets`).
+- Triage queue for `rmbl_origin IS NULL`, sorted by `rmbl_origin_score`, in the admin list view (the field and score already exist on the Datasets sidebar).
+- Fix GCMD rendering: decode entities and drop placeholder paths at display time (or at extraction, then `--sync-neon`).
+
+**Effort:** 1–2 days + triage time. **Blocks:** D2 counts, D4 gap reports.
+
+### D2. Show re-use on dataset pages
+
+**Why:** `dataset_reuse_events` holds 3,795 events (OpenAlex citing works, companion-paper forward citations classified by an LLM, internal links), but the only public surface is the aggregate on `/metrics`. A dataset's own page says nothing about who used it, and browse cannot sort or filter by re-use. This is phase 3 of `specification/dataset-reuse-design.md`.
+
+**Approach:**
+- Detail page: a "Used by" list (citing work, year, channel, independence class — same group / collaborators / independent), linking to the publication when it is in the Commons. Keep the caveat from the design note visible: counts are a lower bound.
+- Browse: a re-use sort and a "re-used independently" chip, from the existing rollup columns (`reuse_external_count`, `reuse_independent`).
+- API v1 + MCP: include re-use in `datasets/[id]` (keep the two MCP servers in lockstep).
+- Remaining phase-3 items: time-to-first-reuse on `/metrics`; a full-text sweep for named long-term series cited without a DOI ("the Gothic phenology record").
+
+**Effort:** 1–2 days for the surfaces; the named-series sweep is its own ~1 day with a small LLM spend. **Depends on:** D1 (duplicates split re-use across copies).
+
+### D3. Map-based discovery
+
+**Why:** 669 datasets have a spatial extent and 173 SDP products deep-link to the SDP Browser, but the Commons has no way to ask "what data exist for this place". Place facets (from entity mentions) are a text proxy, not a spatial query.
+
+**Approach:**
+- `/datasets/map`: MapLibre GL (the pattern from `SDP_browser` / `bloom_forecast_vis`) drawing dataset extents; click or draw a box to filter; results list shares the browse page's facets.
+- Spatial filter in SQL on the stored extents (bounding boxes; no PostGIS needed at this size — add it only if polygon extents arrive). Carry CRS explicitly: extents are WGS84 lon/lat, SDP rasters are EPSG:32613.
+- Backfill extents for the 909 datasets without one: EML / DataCite geoLocation where present, else the centroid or bounding box of the dataset's linked places (label these as derived, lower confidence).
+- Dataset detail: small extent map next to the existing "Explore in SDP Browser" link.
+
+**Effort:** 3–4 days. Static tiles + client-side filtering first; no new always-on infrastructure.
+
+### D4. Close the gap list
+
+**Why:** Two measurable gaps. (a) 149 dataset DOIs are cited in the full text of papers in the Commons but are not in the Datasets collection (`crosslink-datasets.ts` reports them; top prefixes are EDI `10.6073/pasta`, figshare, Dryad, `10.21952/wtr`, Zenodo). (b) Of 668 RMBL-research articles published since 2015, 205 have a linked dataset; for the rest we cannot tell "no data published" from "data not linked".
+
+**Approach:**
+- Extend `discover-datasets-from-vlm.ts` (DataCite lookup by DOI) to take the crosslink report's unmatched DOIs as input; load through the normal path (tombstones, `rmbl_origin` scoring, variable extraction), then re-run `crosslink-datasets.ts`.
+- Clean the DOI extraction in `crosslink-datasets.ts` first: the unmatched list contains truncated prefixes (`10.6084/m9`) and DOIs with stray zero-width characters.
+- A "papers without data" worklist (CSV, by year and PI) for RMBL-research articles with full text and no dataset link — an input for data-management outreach, and a candidate figure for `/metrics`.
+- 2026 student-paper datasets remain deferred: each needs the student's consent (EDI metadata docs).
+
+**Effort:** 1–2 days. **Depends on:** D1 (so new loads do not add to the duplicates).
+
+### D5. Variable-level search
+
+**Why:** `extract-dataset-variables-llm.ts` already gives each dataset its measured variables, evidence-gated units, GCMD Science Keyword paths, data-collection years, ongoing flag and temporal resolution (1,136 with a resolution). Today that is one facet on the browse page. The question scientists actually ask — who measured soil moisture, where, over which years, at what resolution — needs the variables as the entry point.
+
+**Approach:**
+- `/datasets/variables`: browse by GCMD hierarchy (topic → term → variable) with dataset counts; a variable page lists datasets with years covered, resolution, units, place and repository, sortable by record length.
+- Normalise variable names: 2,826 distinct strings need clustering to a controlled list (GCMD path as the key where one exists; embedding clustering for the rest — additive, same pattern as `backfill-candidate-mentions.ts`, never the destructive re-cluster).
+- Coverage view per variable: a years-by-dataset strip chart, which also exposes gaps in long-term records.
+- API v1 + MCP: `variable=` filter on dataset search, so assistants can answer the same question.
+
+**Effort:** 3–5 days; the normalisation is the uncertain part. **Synergy:** with D3, a variable + place + years query covers most data-discovery questions.
+
+### Suggested sequencing
+
+D1 first (it blocks honest counts everywhere). D2 next — the data exist and only need a surface. D4 is cheap once D1 is done. D3 and D5 are the larger builds and are independent of each other; D5 has the more distinctive payoff, D3 the more familiar one.
+
+---
+
 ## Previously queued
 
 - **FR-notice tier-3 acquisition** — BLM ePlanning scrape → USFS R02/GMUG → USFWS ECOS (`specification/policy-corpus-acquisition/`).
 - **Year-end discovery + ingest run (~end of 2026)** — alongside the routine discovery pass, ingest the hand-collected queue with `npx tsx scripts/ingest-curated-papers.ts --input=scripts/data/year-end-ingest-queue-2026.json [--upload]` (two out-of-print pollination/bumble bee PDFs + papers from the 2019 RMBL pollination list missing from the Commons; `hold` items need a decision first). Before the run: decide the two remaining `hold` items and `rmblResearch` for the two out-of-print PDFs (hosting cleared 2026-12-16; needs `--upload`). Run it locally only, between the discover and triage stages of the refresh, and let the ordered push carry the rows to Neon by id (running `--target=neon` before the push would create second copies under Neon ids).
 - **Colorado River Science Wiki (surveyed 2026-12-16)** — coloradoriverscience.org lists 1,117 publications (its Zotero library, group 4274378); 52 were already in the Commons. The 12 about the Gunnison Basin / East River that we lacked are in the year-end queue (unreviewed, so they pass through RMBL-research triage). Decided 2026-12-16: of the 185 Colorado-mountain-headwaters papers (context for RMBL work, not about the basin) the 30 sharing two or more authors with established RMBL researchers are queued too, also unreviewed; the 2012 Aspinall Unit Record of Decision + FEIS are queued in the queue's `documents` section (linked at the wiki, full text indexed). Left out: the other 155 headwaters papers, the 867 basin-wide or Lower Basin papers, the 75 data/tool links (basin-scale agency portals), and the wiki prose (no licence stated). Tiered list: `scripts/output/colorado-river-science-wiki/publication-candidates.csv`.
-- **Entity extraction for 48 new SDP datasets** (`extract-dataset-entities.ts`, small LLM spend).
+- **Entity extraction for SDP datasets** — done for 168 of 173 SDP products as of 2026-12-17; 5 remain (`extract-dataset-entities.ts`).
 - **Scripts cleanup queue** (2026-05-18 audit): extract `lib/llm-batch-runner`, generalize `lib/extraction-runner`, extract `lib/batch-insert`, tests for `build-authors` + `load-to-payload`.
 - **Templatization for peer institutions** — Layer 1 (config extraction) when ready.
 - **Neon password rotation** + patch the `sync-to-neon.ts` log line that prints the connection string.
