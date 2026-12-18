@@ -7,8 +7,9 @@
  * (lib/author-identity.ts pairAuthors: same id + compatible name, then ORCID, then same
  * full name with a linked work in common) and copies that row's key. Rows it cannot pair
  * are left without a key and written to a review CSV — nothing is guessed. Decisions made
- * from that CSV go in `--decisions=<csv>` (header `neon_id,local_id`; an empty local_id
- * means "a different person": the Neon row gets a key of its own).
+ * from that CSV go in `--decisions=<csv>` (columns `neon_id,local_id,action`; action is
+ * pair | new — a different person, gets a key of its own | hold — no key yet; other
+ * columns are ignored, so the file can carry notes).
  *
  * Name variants: the registry name of each author, plus the form of that name on each
  * linked publication (the publications_authors row with the same surname and first
@@ -128,17 +129,28 @@ async function runNeon(local: pg.Pool, neon: pg.Pool) {
 
   // Reviewed decisions override the automatic result.
   const newPerson = new Set<number>()
+  const held = new Set<number>()
   if (decisionsPath) {
     for (const d of readCsvFile(decisionsPath)) {
       const neonId = Number(d.neon_id)
       if (!neonId) continue
-      if (d.local_id) {
-        if (!localById.has(Number(d.local_id))) throw new Error(`decisions: local author ${d.local_id} does not exist`)
+      // action: pair (needs local_id) | new (a different person: own key) | hold (no key yet,
+      // also undoing an automatic pairing). Without an action column: local_id → pair, else new.
+      const action = (d.action || (d.local_id ? 'pair' : 'new')).trim().toLowerCase()
+      if (action === 'pair') {
+        if (!localById.has(Number(d.local_id))) throw new Error(`decisions: local author ${d.local_id || '(blank)'} does not exist (neon_id ${neonId})`)
+        for (const [n, l] of pairs) if (l === Number(d.local_id) && n !== neonId) pairs.delete(n) // the decision takes the local row
         pairs.set(neonId, Number(d.local_id))
-      } else newPerson.add(neonId)
+      } else if (action === 'new') {
+        pairs.delete(neonId)
+        newPerson.add(neonId)
+      } else if (action === 'hold') {
+        pairs.delete(neonId)
+        held.add(neonId)
+      } else throw new Error(`decisions: unknown action "${d.action}" (neon_id ${neonId})`)
     }
   }
-  const stillOpen = review.filter((r) => !pairs.has(r.remote.id) && !newPerson.has(r.remote.id))
+  const stillOpen = review.filter((r) => !pairs.has(r.remote.id) && !newPerson.has(r.remote.id) && !held.has(r.remote.id))
   const usedSource = new Set(pairs.values())
   if (usedSource.size !== pairs.size) throw new Error('Two Neon authors are paired with the same local author — fix the decisions file.')
 
@@ -146,7 +158,7 @@ async function runNeon(local: pg.Pool, neon: pg.Pool) {
   for (const how of basis.values()) tally[how] = (tally[how] || 0) + 1
   console.log(`  local ${source.length}, Neon ${remote.length}`)
   console.log(`  paired automatically: ${JSON.stringify(tally)}`)
-  console.log(`  from decisions file: ${decisionsPath ? `${pairs.size - basis.size} paired, ${newPerson.size} marked as a different person` : '(none given)'}`)
+  console.log(`  from decisions file: ${decisionsPath ? `${newPerson.size} marked as a different person, ${held.size} held without a key` : '(none given)'}`)
   console.log(`  left for review: ${stillOpen.length} Neon rows; local rows with no Neon counterpart: ${source.filter((s) => !usedSource.has(s.id)).length} (auto: ${sourceOnly.length})`)
 
   fs.mkdirSync(OUT, { recursive: true })
