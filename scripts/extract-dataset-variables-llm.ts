@@ -137,7 +137,7 @@ async function syncToNeon() {
                embedding = COALESCE($9::vector, embedding),
                updated_at = NOW() WHERE lower(doi) = lower($10)`,
           [r.variables, r.variable_units, r.gcmd_variables, r.temporal_extent_start, r.temporal_extent_end,
-           r.data_ongoing, r.temporal_resolution, JSON.stringify(r.cited_references), r.embedding, r.doi],
+           r.data_ongoing, r.temporal_resolution, r.cited_references == null ? null : JSON.stringify(r.cited_references), r.embedding, r.doi],
         )
       }
       if (res.rowCount) { byDoi++; continue }
@@ -149,7 +149,7 @@ async function syncToNeon() {
                embedding = COALESCE($9::vector, embedding),
                updated_at = NOW() WHERE lower(title) = lower($10)`,
         [r.variables, r.variable_units, r.gcmd_variables, r.temporal_extent_start, r.temporal_extent_end,
-         r.data_ongoing, r.temporal_resolution, JSON.stringify(r.cited_references), r.embedding, r.title],
+         r.data_ongoing, r.temporal_resolution, r.cited_references == null ? null : JSON.stringify(r.cited_references), r.embedding, r.title],
       )
       if (res.rowCount) byTitle++
       else missed++

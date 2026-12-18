@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { getPayload } from 'payload'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import config from '@/payload.config'
 import { getBadgeLabel, getBadgeClass } from '../../lib/badges'
 import { isValidOrcid } from '../../lib/url-validation'
@@ -11,6 +11,7 @@ import LazyGraph from '../../components/LazyGraph'
 import ViewInGlobalGraphLink from '../../components/ViewInGlobalGraphLink'
 import FlagButton from '../../components/FlagButton'
 import { richTitle } from '../../lib/rich-title'
+import { soleHolder } from '../../../../../scripts/lib/author-identity'
 
 export const dynamic = 'force-dynamic'
 
@@ -69,6 +70,19 @@ export default async function AuthorDetail({ params, searchParams }: { params: P
      ORDER BY start_year DESC NULLS LAST, name`,
     [parseInt(id)],
   )
+  // An author row with nothing attached is usually an emptied duplicate ("J. D. Thomson"
+  // beside "James D. Thomson"). When exactly one other author could be the same person and
+  // holds works, send the visitor there; with several namesakes, stay put rather than guess.
+  if (totalWorks === 0 && allProjects.length === 0 && author.familyName) {
+    const { rows: namesakes } = await db.query(
+      `SELECT id, family_name, given_name FROM authors
+        WHERE lower(family_name) = lower($1) AND id <> $2 AND coalesce(work_count, 0) > 0`,
+      [author.familyName, parseInt(id)],
+    )
+    const holder = soleHolder({ family_name: author.familyName, given_name: author.givenName ?? null }, namesakes)
+    if (holder) redirect(`/authors/${holder.id}`)
+  }
+
   // Hide child projects when their parent is already in the list
   const projectIds = new Set(allProjects.map((p: any) => p.id))
   const projects = allProjects.filter((p: any) => !p.parent_project_id || !projectIds.has(p.parent_project_id))
