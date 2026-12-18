@@ -168,6 +168,71 @@ D1 first (it blocks honest counts everywhere). D2 next — the data exist and on
 
 ---
 
+## Author registry (added 2026-12-18)
+
+The registry cannot be updated incrementally. Its only build path is `build-authors.ts --load-payload`, which deletes and rebuilds every author and reassigns every id (on the do-not-run list since the September 2026 incident). New papers therefore get an author list (`publications_authors`) but no registry links (`authors_rels`): they show their authors on their own page and are found by author-name search, but appear on no author page and in no work count. State at the year-end 2026 refresh (local): 8,366 authors, 1,196 with an ORCID; 1,132 publications with author lists and no registry links (927 added September, 32 November, 173 December), 83 of them marked RMBL research.
+
+Four gaps make the registry fragile:
+
+- **No durable identity.** Without an ORCID, an author is identified only by a database id (which differs between local and Neon for some rows — a by-id push would insert duplicates) or a display name (which changes).
+- **Merge and split decisions are not stored.** Nothing records that two name forms are one person, or that two people share a name, so a rebuild or a new matcher can undo curation.
+- **Links carry no evidence.** `authors_rels` does not say why a link exists or whether a person confirmed it.
+- **Name matching is implemented four times** with different rules (`author-dedup`, `pi-author-match`, `participant-tags`, `build-authors`).
+
+Decided 2026-12-18 (Ian): authors of RMBL-research papers get registry rows; papers that are unreviewed or not RMBL research link to existing authors but do not create new ones. Existing rows (including dataset creators and document authors) stay.
+
+### A1. Stable author key and key-based sync
+
+**Why:** Nothing else can reach production safely until local and Neon agree on who is who.
+
+**Approach:**
+- `authors.author_key uuid` — immutable, unique, assigned once. Local assigns; Neon rows take the key of their local counterpart.
+- Pair the two sides: same id and compatible name; then ORCID; then name plus shared linked works. The unpaired remainder (about 42 local-only and 41 Neon-only ids on 2026-12-17) goes to a review CSV before any key is written to Neon.
+- `author_name_variants(author_key, given, family, source, confirmed)` seeded from current display names and from the `publications_authors` rows already linked. `author_distinct(author_key_a, author_key_b)` records "not the same person".
+- Author sync (rows, variants, links) matches on `author_key`. `projects.pi_author_id` and `publication_student_authors.author_id` are resolved through the key rather than recomputed per database.
+- Retire `build-authors.ts --load-payload` (refuse to run without a force flag, as `link-species-places.ts` does).
+
+**Effort:** ~1 day plus review of the unpaired rows.
+
+### A2. One resolver, with evidence
+
+**Why:** A missing link is cheap to add later; a wrong merge is expensive to find and undo. Every link should come from one set of rules and say what it rests on.
+
+**Approach:** `resolve-authors.ts` (additive; never deletes, merges or renumbers), with the matching in one library that the PI and student-tag matchers then share.
+
+| Evidence | Action |
+|---|---|
+| ORCID match | Link |
+| Name matches a stored variant, no conflicting first name or middle initial, one candidate | Link |
+| Initials only or common surname, plus corroboration (co-author overlap, topic similarity, RMBL plan PI) | Link |
+| Several candidates, or weak evidence | Review queue; no link |
+| No candidate, paper is RMBL research | New author |
+| No candidate, paper is not RMBL research | No link |
+
+- Each link records method and confidence (custom SQL table keyed on publication + author order, since Payload replaces `authors_rels` rows on save). Curated links are never touched.
+- Re-runnable: papers that pass triage later get their new authors on the next run.
+- First run covers the backlog of 1,132 papers. `work_count` recomputed after each run.
+
+**Effort:** 1–2 days including a spot-check of each tier.
+
+### A3. Review queue in the admin
+
+**Approach:** Curation view listing ambiguous matches and probable duplicates, with merge and split actions. Merge moves variants and links to the survivor and leaves a redirect so the old author URL resolves; split writes `author_distinct`. Both feed the next resolver run.
+
+**Effort:** 1–2 days.
+
+### A4. ORCID enrichment and audit in the routine refresh
+
+**Approach:** Each refresh pulls ORCIDs for new papers' authors from OpenAlex and CrossRef and backfills them onto matched authors. An audit lists suspect rows (two ORCIDs on one author, linked works more than 60 years apart, variants with conflicting first names) for the review queue.
+
+**Effort:** ~half a day.
+
+### Suggested sequencing
+
+A1 → A2 → A3 → A4. A1 and A2 together put the 83 confirmed papers on their authors' pages; A3 is what stops curation from being repeated.
+
+---
+
 ## Previously queued
 
 - **FR-notice tier-3 acquisition** — BLM ePlanning scrape → USFS R02/GMUG → USFWS ECOS (`specification/policy-corpus-acquisition/`).
