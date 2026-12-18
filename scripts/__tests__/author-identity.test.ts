@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { type AuthorRow, compareGiven, familyKey, nameKey, pairAuthors } from '../lib/author-identity'
+import { type AuthorRow, compareGiven, familyKey, nameKey, pairAuthors, soleHolder } from '../lib/author-identity'
 
 const row = (id: number, given: string, family: string, works: number[] = [], orcid: string | null = null): AuthorRow => ({
   id, display_name: `${given} ${family}`.trim(), family_name: family, given_name: given, orcid, works: new Set(works),
@@ -47,5 +47,16 @@ describe('pairAuthors', () => {
     const p = pairAuthors([row(1, 'A.', 'Smith')], [row(5, 'A.', 'Smith'), row(6, 'A.', 'Smith')])
     expect(p.pairs.size).toBe(0)
     expect(p.review).toHaveLength(2)
+  })
+})
+
+describe('soleHolder', () => {
+  const c = (id: number, given: string, family: string) => ({ id, given_name: given, family_name: family })
+  it('finds the one compatible namesake', () => {
+    expect(soleHolder({ given_name: 'J. D.', family_name: 'Thomson' }, [c(1, 'James D.', 'Thomson'), c(2, 'Helen', 'Thomson')])?.id).toBe(1)
+  })
+  it('does not choose between two compatible namesakes, or accept a conflicting one', () => {
+    expect(soleHolder({ given_name: 'M.', family_name: 'Smith' }, [c(1, 'M. D.', 'Smith'), c(2, 'M. E.', 'Smith')])).toBeNull()
+    expect(soleHolder({ given_name: 'R. K.', family_name: 'Wayne' }, [c(1, 'Charlotte', 'Wayne')])).toBeNull()
   })
 })

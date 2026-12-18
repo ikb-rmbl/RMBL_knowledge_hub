@@ -150,3 +150,15 @@ export function pairAuthors(source: AuthorRow[], remote: AuthorRow[]): Pairing {
 
   return { pairs, basis, review, sourceOnly: source.filter((s) => !takenSource.has(s.id)) }
 }
+
+/**
+ * For an author row with no linked works: the one other author who could be the same
+ * person (same surname, no disagreement between the given names) and does hold works.
+ * Null when there is none or more than one — the caller must not guess between namesakes.
+ */
+export function soleHolder<T extends { family_name: string; given_name: string | null }>(empty: { family_name: string; given_name: string | null }, withWorks: T[]): T | null {
+  const fits = withWorks.filter(
+    (c) => familyKey(c.family_name) === familyKey(empty.family_name) && compareGiven(c.given_name || '', empty.given_name || '') !== 'conflict',
+  )
+  return fits.length === 1 ? fits[0] : null
+}

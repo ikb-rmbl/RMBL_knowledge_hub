@@ -42,6 +42,10 @@ function buildUrl(params: AuthorSearchParams, overrides: Record<string, string |
   return `/authors?${p.toString()}`
 }
 
+// Authors with no linked works are registry leftovers (emptied duplicates, unlinked
+// extraction rows): their pages are empty, so the browse list leaves them out.
+const HAS_WORKS = 'coalesce(work_count, 0) > 0'
+
 export default async function AuthorsPage({ searchParams }: { searchParams: Promise<AuthorSearchParams> }) {
   const params = await searchParams
   const query = params.q || ''
@@ -62,7 +66,7 @@ export default async function AuthorsPage({ searchParams }: { searchParams: Prom
   if (neighborhoodParam) {
     const offset = (page - 1) * PAGE_SIZE
     const nbrFilter = 'id IN (SELECT entity_id FROM neighborhood_members WHERE neighborhood_id = $1 AND entity_type = \'author\')'
-    const where: string[] = [nbrFilter]
+    const where: string[] = [nbrFilter, HAS_WORKS]
     const values: any[] = [neighborhoodParam]
     let paramIdx = 2
     if (query) {
@@ -88,15 +92,15 @@ export default async function AuthorsPage({ searchParams }: { searchParams: Prom
     // Fast path: raw SQL sort by work_count
     const offset = (page - 1) * PAGE_SIZE
     const { rows } = await db.query(
-      'SELECT id, display_name as "displayName", family_name as "familyName", given_name as "givenName", orcid, affiliation, work_count as "workCount" FROM authors ORDER BY work_count DESC, family_name ASC LIMIT $1 OFFSET $2',
+      `SELECT id, display_name as "displayName", family_name as "familyName", given_name as "givenName", orcid, affiliation, work_count as "workCount" FROM authors WHERE ${HAS_WORKS} ORDER BY work_count DESC, family_name ASC LIMIT $1 OFFSET $2`,
       [PAGE_SIZE, offset],
     )
-    const countRes = await db.query('SELECT count(*)::int FROM authors')
+    const countRes = await db.query(`SELECT count(*)::int FROM authors WHERE ${HAS_WORKS}`)
     const totalDocs = countRes.rows[0].count
     authors = { docs: rows, totalDocs, totalPages: Math.ceil(totalDocs / PAGE_SIZE) }
   } else {
     // Payload path: name sorts, search, letter filter
-    const where: any = {}
+    const where: any = { workCount: { greater_than: 0 } }
     if (query) {
       where.or = [
         { displayName: { contains: query } },
