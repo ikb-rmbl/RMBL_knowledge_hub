@@ -263,7 +263,7 @@ async function loadDocuments() {
     docs,
     WRITE_CONCURRENCY,
     async (doc) => {
-      let categoryNames: string[] = Array.isArray(doc.categories) ? [...doc.categories] : []
+      const categoryNames: string[] = Array.isArray(doc.categories) ? [...doc.categories] : []
       let categoryIds = await resolveTopicIds(categoryNames)
 
       // FR notice fallback: walk known action tags + always-add default.

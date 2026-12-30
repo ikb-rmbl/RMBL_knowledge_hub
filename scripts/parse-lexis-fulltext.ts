@@ -51,7 +51,7 @@ function main() {
 
   const articles: LexisArticle[] = []
   let i = 0
-  let skippedMismatch = 0
+  const skippedMismatch = 0
 
   // Find all "Page 1 of N" markers — each starts a new article
   // Structure: Page 1 of N → title → title(repeated) → publication → date → ... → Body → text → End of Document

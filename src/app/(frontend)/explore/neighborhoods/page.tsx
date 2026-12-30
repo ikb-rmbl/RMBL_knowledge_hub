@@ -35,7 +35,10 @@ export default async function ExploreNeighborhoodsPage({ searchParams }: { searc
 
   const modeToggle = (
     <div key="mode-toggle" style={{ display: 'flex', gap: '6px' }}>
+      {/* Full page loads, as before: client-side navigation is untested with the WebGL graph. */}
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a href="/explore/neighborhoods" style={tabStyle(!isResearch)}>All content</a>
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a href="/explore/neighborhoods?mode=research" style={tabStyle(isResearch)}>Research only</a>
     </div>
   )

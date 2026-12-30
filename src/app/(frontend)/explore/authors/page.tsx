@@ -19,7 +19,7 @@ export default function ExploreAuthorsPage() {
         </span>
       </div>
       <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', margin: '0 0 12px' }}>
-        Authors are linked when they co-author two or more publications together. Node size reflects the number of connections in the network. Colors indicate the author's primary research area, derived from their publication topics.
+        Authors are linked when they co-author two or more publications together. Node size reflects the number of connections in the network. Colors indicate the author&rsquo;s primary research area, derived from their publication topics.
       </p>
       <ExploreEntityGraph data={graphData} detailSlug="authors" detailField="affiliation" />
     </div>

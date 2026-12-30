@@ -149,7 +149,7 @@ async function callClaude(docText: string, title: string): Promise<any | null> {
 
     // Parse JSON — handle truncated responses from max_tokens cutoff
     const stopReason = data.stop_reason
-    let cleaned = text.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim()
+    const cleaned = text.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim()
     try {
       return { extraction: JSON.parse(cleaned), inputTokens, outputTokens }
     } catch {

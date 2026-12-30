@@ -82,7 +82,7 @@ export default async function PublicationDetail({ params }: { params: Promise<{ 
     : null
 
   // Fetch mentors for student papers (stored in SQL, not in Payload schema)
-  let mentors: { name: string; authorId: string | null }[] = []
+  const mentors: { name: string; authorId: string | null }[] = []
   if (pub.publicationType === 'student_paper') {
     const db = getDb()
     const { rows } = await db.query(

@@ -233,6 +233,8 @@ export default async function MetricsPage() {
       <div className="detail-section">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px' }}>
           <h2 style={{ margin: 0 }}>Research outputs per year</h2>
+          {/* A CSV download from a route handler, not a page. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a href="/metrics/csv" style={{ fontSize: '13px', color: 'var(--accent)' }}>Download CSV</a>
         </div>
         <div style={{ marginTop: '16px' }}>
@@ -306,6 +308,8 @@ function AnnualReporting({ rows, thisYear }: { rows: ReportingRow[]; thisYear: n
     <div className="detail-section">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px' }}>
         <h2 style={{ margin: 0 }}>Annual reporting</h2>
+        {/* A CSV download from a route handler, not a page. */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a href="/metrics/reporting-csv" style={{ fontSize: '13px', color: 'var(--accent)' }}>Download CSV</a>
       </div>
       <p style={{ color: 'var(--fg-2)', maxWidth: '68ch', marginTop: '8px' }}>

@@ -15,6 +15,8 @@ const QUIPS = [
 ]
 
 export default function NotFound() {
+  // Server component: a fresh quip per render is intended.
+  // eslint-disable-next-line react-hooks/purity
   const quip = QUIPS[Math.floor(Math.random() * QUIPS.length)]
   return (
     <div className="not-found">

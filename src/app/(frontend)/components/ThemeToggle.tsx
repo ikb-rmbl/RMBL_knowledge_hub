@@ -8,6 +8,8 @@ export default function ThemeToggle() {
   useEffect(() => {
     const stored = localStorage.getItem('rmbl-theme')
     if (stored === 'dark' || stored === 'light') {
+      // localStorage exists only after mount; reading it in a useState initializer would mismatch the server render.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setTheme(stored)
       document.documentElement.setAttribute('data-theme', stored)
     }

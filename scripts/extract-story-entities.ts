@@ -146,7 +146,7 @@ async function callClaude(text: string, title: string): Promise<any | null> {
     const inputTokens = data.usage?.input_tokens || 0
     const outputTokens = data.usage?.output_tokens || 0
 
-    let cleaned = responseText.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim()
+    const cleaned = responseText.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim()
     try {
       return { extraction: JSON.parse(cleaned), inputTokens, outputTokens }
     } catch {

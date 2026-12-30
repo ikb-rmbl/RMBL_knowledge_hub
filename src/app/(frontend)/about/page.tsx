@@ -294,7 +294,7 @@ npm install && npm run build`}
       <div className="detail-section" id="futures-methodology">
         <h2>Futures methodology — how the scenarios and stories were made</h2>
         <p style={{ fontSize: '14px', lineHeight: 1.7, color: 'var(--fg-2)', marginBottom: '16px', maxWidth: '65ch' }}>
-          The <a href="/futures" style={{ color: 'var(--rmbl-orange-deep)' }}>Futures</a> collection is a set of <strong>planning artifacts</strong>, not forecasts or RMBL institutional commitments. They are produced through a pipeline that pairs a human-authored specification with an AI model that drafts the prose.
+          The <Link href="/futures" style={{ color: 'var(--rmbl-orange-deep)' }}>Futures</Link> collection is a set of <strong>planning artifacts</strong>, not forecasts or RMBL institutional commitments. They are produced through a pipeline that pairs a human-authored specification with an AI model that drafts the prose.
         </p>
 
         <details style={{ marginBottom: '12px' }}>
@@ -349,7 +349,7 @@ npm install && npm run build`}
         <h2>Neighborhood primers — how the research-neighborhood summaries were made</h2>
         <p style={{ fontSize: '14px', lineHeight: 1.7, color: 'var(--fg-2)', marginBottom: '16px', maxWidth: '65ch' }}>
           The research primer at the top of each{' '}
-          <a href="/neighborhoods" style={{ color: 'var(--rmbl-orange-deep)' }}>knowledge neighborhood</a>{' '}
+          <Link href="/neighborhoods" style={{ color: 'var(--rmbl-orange-deep)' }}>knowledge neighborhood</Link>{' '}
           is an AI-synthesized literature-review-style narrative. The neighborhood itself is detected algorithmically (Louvain community detection over the knowledge graph); the primer is then drafted by Claude Opus from the publications, datasets, and documents that landed in the neighborhood.
         </p>
 
@@ -381,7 +381,7 @@ npm install && npm run build`}
       <div className="detail-section" id="era-primers-methodology">
         <h2>Era primers — how the period summaries were made</h2>
         <p style={{ fontSize: '14px', lineHeight: 1.7, color: 'var(--fg-2)', marginBottom: '16px', maxWidth: '65ch' }}>
-          Each entry in the <a href="/eras" style={{ color: 'var(--rmbl-orange-deep)' }}>Eras</a> collection has an AI-synthesized period primer summarizing the dominant research questions, methods, and findings during that window. Two prompt registers are used: one for decade-or-bucket eras and one for the century-scale primer.
+          Each entry in the <Link href="/eras" style={{ color: 'var(--rmbl-orange-deep)' }}>Eras</Link> collection has an AI-synthesized period primer summarizing the dominant research questions, methods, and findings during that window. Two prompt registers are used: one for decade-or-bucket eras and one for the century-scale primer.
         </p>
 
         <details style={{ marginBottom: '12px' }}>
@@ -412,7 +412,7 @@ npm install && npm run build`}
       <div className="detail-section" id="frontier-syntheses-methodology">
         <h2>Frontier syntheses — how the knowledge boundaries were named</h2>
         <p style={{ fontSize: '14px', lineHeight: 1.7, color: 'var(--fg-2)', marginBottom: '16px', maxWidth: '65ch' }}>
-          Each entry in the <a href="/frontiers" style={{ color: 'var(--rmbl-orange-deep)' }}>Frontiers</a> collection is an AI-synthesized articulation of a knowledge boundary — a coherent gap between what scientists know and what they don&apos;t. The default view shows <strong>paper-grounded frontiers</strong>: every key question and data gap on a grounded frontier cites at least one primary paper with a verbatim snippet you can verify, and the system periodically asks the LLM whether newer literature has addressed each open question (the &ldquo;currency&rdquo; tag on each item).
+          Each entry in the <Link href="/frontiers" style={{ color: 'var(--rmbl-orange-deep)' }}>Frontiers</Link> collection is an AI-synthesized articulation of a knowledge boundary — a coherent gap between what scientists know and what they don&apos;t. The default view shows <strong>paper-grounded frontiers</strong>: every key question and data gap on a grounded frontier cites at least one primary paper with a verbatim snippet you can verify, and the system periodically asks the LLM whether newer literature has addressed each open question (the &ldquo;currency&rdquo; tag on each item).
         </p>
 
         <details style={{ marginBottom: '12px' }}>
@@ -425,7 +425,7 @@ npm install && npm run build`}
         <details style={{ marginBottom: '12px' }}>
           <summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: '15px', padding: '8px 0' }}>Legacy frontiers (toggle)</summary>
           <p style={{ fontSize: '14px', lineHeight: 1.7, color: 'var(--fg-2)', padding: '4px 0 12px', maxWidth: '65ch' }}>
-            An earlier (&ldquo;legacy&rdquo;) set of 98 frontiers was synthesized from neighborhood-primer prose rather than direct paper grounding. Those are kept in the DB because they anchor the downstream planning corpus, but they&apos;re hidden from the default <a href="/frontiers" style={{ color: 'var(--rmbl-orange-deep)' }}>/frontiers</a> view; surface them with the <em>Include legacy</em> filter chip.
+            An earlier (&ldquo;legacy&rdquo;) set of 98 frontiers was synthesized from neighborhood-primer prose rather than direct paper grounding. Those are kept in the DB because they anchor the downstream planning corpus, but they&apos;re hidden from the default <Link href="/frontiers" style={{ color: 'var(--rmbl-orange-deep)' }}>/frontiers</Link> view; surface them with the <em>Include legacy</em> filter chip.
           </p>
         </details>
 
