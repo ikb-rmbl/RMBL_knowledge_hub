@@ -217,6 +217,8 @@ Decided 2026-12-18 (Ian): authors of RMBL-research papers get registry rows; pap
 
 **Effort:** 1–2 days including a spot-check of each tier.
 
+**Status (2026-12-30):** built and applied locally — `scripts/resolve-authors.ts` + `scripts/lib/author-resolver.ts`, evidence in `author_links`. First run: 1,264 links (8 ORCID, 635 stored full name, 532 corroborated, 89 positions → 85 new authors), 278 positions to review (`scripts/output/author-resolve/review.csv`). RMBL-research papers with no author link: 83 → 3. A second run would add 65 links that rest on variants the first run created (unconfirmed) — not applied. Neon waits on A1's Neon half (unpaired-row decisions in `scripts/output/author-keys/author-key-decisions.csv`).
+
 ### A3. Review queue in the admin
 
 **Approach:** Curation view listing ambiguous matches and probable duplicates, with merge and split actions. Merge moves variants and links to the survivor and leaves a redirect so the old author URL resolves; split writes `author_distinct`. Both feed the next resolver run.
