@@ -14,6 +14,7 @@ import FlagButton from '../../components/FlagButton'
 import CitationActions from '../../components/CitationActions'
 import { datasetToAPA } from '../../api/v1/lib/citation-format'
 import { richTitle } from '../../lib/rich-title'
+import { displayTags } from '../../lib/tag-label'
 
 export const dynamic = 'force-dynamic'
 
@@ -72,9 +73,9 @@ export default async function DatasetDetail({ params }: { params: Promise<{ id: 
     })
   }
 
-  const tags = Array.isArray(dataset.tags)
+  const tags = displayTags(Array.isArray(dataset.tags)
     ? dataset.tags.map((t: any) => (typeof t === 'object' ? t.name : t)).filter(Boolean)
-    : []
+    : [])
 
   const dataFormats = Array.isArray(dataset.dataFormat) ? dataset.dataFormat : []
 
@@ -198,10 +199,10 @@ export default async function DatasetDetail({ params }: { params: Promise<{ id: 
         {tags.length > 0 && (
           <div>
             <strong>Tags:</strong>{' '}
-            {tags.map((tag: string, i: number) => (
-              <span key={i}>
+            {tags.map((tag, i) => (
+              <span key={tag.name}>
                 {i > 0 && ', '}
-                <Link prefetch={false} href={`/search?topic=${encodeURIComponent(tag)}`}>{tag}</Link>
+                <Link prefetch={false} href={`/search?topic=${encodeURIComponent(tag.name)}`}>{tag.label}</Link>
               </span>
             ))}
           </div>

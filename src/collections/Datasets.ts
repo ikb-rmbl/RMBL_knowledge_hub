@@ -45,7 +45,9 @@ export const Datasets: CollectionConfig = {
   slug: 'datasets',
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'publicationYear', 'resourceType'],
+    // rmblOrigin + score up front: the origin review queue is this list
+    // filtered to "RMBL origin does not exist", sorted by score (highest first).
+    defaultColumns: ['title', 'publicationYear', 'resourceType', 'rmblOrigin', 'rmblOriginScore'],
     group: 'Content',
   },
   hooks: {
