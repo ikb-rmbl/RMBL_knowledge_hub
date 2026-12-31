@@ -237,6 +237,66 @@ A1 → A2 → A3 → A4. A1 and A2 together put the 83 confirmed papers on their
 
 ---
 
+## Expanded institutional metrics (added 2026-12-30; not started)
+
+**Status:** landscape survey only. Nothing is scheduled; start when leadership decides to proceed. The full options report, with sources, is a Claude Doc: https://claude.ai/artifact/KiNaHYQrGHc6k7K3RNHczG ("Expanding RMBL research metrics: options report").
+
+Three priorities came from leadership:
+
+1. Outputs of large-scale projects (SAIL, SPLASH, SnowEx, SFA, SDP): publications, datasets, software, other outputs.
+2. Dataset availability, use and re-use over time and across research plans, including who shares and who does not, and social reward for sharing.
+3. Visibility and societal impact beyond citation counts.
+
+**Baseline (local DB, 2026-12-30):**
+
+| Signal | Value |
+|---|---|
+| Programs and campaigns | 10; SPLASH 20 items, SnowEx 20, SAIL 13 (auto-assigned, no evidence tier) |
+| Official trackers | ARM's SAIL page lists 1 publication; NOAA's SPLASH page lists 3 |
+| Independent re-use | 82 of 572 RMBL-origin DOI'd datasets (14%) |
+| Paper→data linkage | 205 of 668 RMBL-research articles since 2015 |
+| Story→paper links | 22,294, but 97% are `shared_entities` / `researcher_name` matches (178 title matches), too loose to report as impact |
+| FR-notice references | 6,851 extracted, 0 matched to Commons publications |
+| Dataset views/downloads | none stored |
+
+### M1. Project tracking (priority 1)
+
+- Evidence-tiered program membership: own list > acknowledges program/award > uses its data DOI > team authorship > embedding only. Generalize the `classify-funding-programs.ts` SFA/SAIL pattern to SPLASH, SnowEx, the long-term programs, and SDP as a program. The NEON used/acknowledged/authored tags are the model.
+- Award and funder harvest: OpenAlex `funders`/`awards`, Crossref (funders matched to ROR since 2026-09), OSTI.GOV API for DOE/ARM.
+- Seed from campaign sources: SPLASH NCEI dataset DOIs, the AMS SAIL/SPLASH/SOS collection.
+- Count software (DataCite `Software`, CITATION.cff, DOE CODE), theses, talks and posters (DataCite 4.7).
+- Program pages with outputs by type and year, the "second ring" of outside work citing or re-using them, and CSV export.
+- Decision needed: a RAiD (ISO 23527, via ARDC; there is no US agency) or a DataCite `Project` DOI per program.
+
+### M2. Data-sharing views (priority 2)
+
+- Per-article data-availability detection (DAS present / names repository / dataset linked / none), rolled up by plan, PI and year. Builds on the D4 "papers without data" worklist.
+- Usage feeds: EDI audit API (needs an API key since 2026-07; filter robots), ESS-DIVE views and downloads, DataCite usage reports (COUNTER).
+- External re-use: Make Data Count Data Citation Corpus + MDC/Digital Science article↔dataset collection (2026-10, CC0, separates primary from re-used data).
+- Data latency (collection end → release), F-UJI FAIR scores, re-use on dataset pages (D2).
+- Recognition: data and re-use counts on author pages, "most re-used" list in the Director's Letter, open-data badges.
+- Decisions needed: whether per-PI sharing rates stay internal, go to each PI privately, or become public (start internal); whether to mint DOIs for the ~195 DOI-less RMBL-origin datasets (mostly SDP).
+
+### M3. Visibility and societal impact (priority 3)
+
+- OpenAlex `fwci` / `citation_normalized_percentile` / `counts_by_year` instead of raw counts; Semantic Scholar influential citations.
+- Altmetric free API (counts only) and a Wikipedia sweep (mwcites on a current dump). Crossref Event Data was retired 2026-04, so don't plan on it.
+- Local and regional uptake: a precision tier on story→paper links, then verified mentions in valley news and Sustainable Living Library documents, by stakeholder type.
+- Policy: match the FR-notice references, extend to BLM/USFS/USFWS/county plans (the tier-3 acquisition below). Overton is the paid alternative (pricing unverified).
+- Commons reach: views plus API and MCP retrievals per item, program and author.
+- Two to three narrative impact case studies a year (ASIRPA impact-pathway template).
+- Decision needed: whether to buy Altmetric Explorer or Overton.
+
+### M4. Commons-only metrics
+
+Plan yield (plans → ≥1 paper and ≥1 public dataset within 3/5 yrs), cross-community reach (neighborhoods that cite or re-use a dataset or program), data lineage (dataset → re-using paper → new dataset), long-term record leverage (named series cited without a DOI), frontier anchoring, aggregate student trajectory (no individual lists).
+
+### Suggested sequencing
+
+Prerequisites: D1, A1–A2 and the story-link precision tier, otherwise per-person, per-plan and local-uptake numbers are wrong. Then the free external feeds (~1 wk), M1 (~1 wk), M2 (~1 wk), and M4 + case studies ongoing. Follow responsible-metrics practice (DORA, Leiden, SCOPE): lower bounds with coverage stated, normalize for age and field, keep the evidence inspectable.
+
+---
+
 ## Previously queued
 
 - **FR-notice tier-3 acquisition** — BLM ePlanning scrape → USFS R02/GMUG → USFWS ECOS (`specification/policy-corpus-acquisition/`).
