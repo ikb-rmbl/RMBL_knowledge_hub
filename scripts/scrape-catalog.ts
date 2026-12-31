@@ -178,7 +178,7 @@ function parseAuthorsFromCitation(citation: string | null, fallbackName: string)
   const text = citation.trim()
 
   // Try to find where authors end and title/year begins
-  let authorPart = extractAuthorPortion(text)
+  const authorPart = extractAuthorPortion(text)
 
   if (!authorPart || authorPart.length < 2) {
     return [{ name: fallbackName, orcid: null, affiliation: null }]

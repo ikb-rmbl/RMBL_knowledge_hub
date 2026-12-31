@@ -20,7 +20,7 @@ export interface ParsedAuthor {
 export function parseAuthors(authorStr: string): ParsedAuthor[] {
   if (!authorStr) return []
 
-  let cleaned = authorStr.replace(/,?\s*et al\.?\s*$/i, '').trim()
+  const cleaned = authorStr.replace(/,?\s*et al\.?\s*$/i, '').trim()
   const parts = cleaned.split(',').map((p) => p.trim()).filter(Boolean)
   return parts.map(parseOneAuthor)
 }

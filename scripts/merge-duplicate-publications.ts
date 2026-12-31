@@ -121,7 +121,9 @@ const REFERENCES: { label: string; sql: string[] }[] = [
   },
   { label: 'era members', sql: repoint('era_members', 'item_id', ['era_id'], `@collection = 'publications'`) },
   { label: 'frontier entities', sql: repoint('frontier_entities', 'entity_id', ['frontier_id'], `@entity_type IN ('publication', 'publications')`) },
-  { label: 'content flags', sql: repoint('content_flags', 'item_id', [], `@collection IN ('publications', 'publication')`) },
+  // Every flag is its own report: move them all, never dedup against the keeper's.
+  // (Before 2026-12-30 a keeper with any flag made the drop's flags be deleted.)
+  { label: 'content flags', sql: [`UPDATE content_flags SET item_id = $1 WHERE item_id = $2 AND collection IN ('publications', 'publication')`] },
   {
     label: 'content chunks',
     // Chunks are per-text; keep the keeper's own when it has any.

@@ -77,7 +77,7 @@ async function main() {
   // Slugify with collision handling
   const slugUsed = new Set<string>()
   function uniqueSlug(title: string): string {
-    let base = slugify(title) || 'frontier'
+    const base = slugify(title) || 'frontier'
     let slug = base
     let i = 2
     while (slugUsed.has(slug)) {

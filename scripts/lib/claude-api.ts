@@ -95,7 +95,7 @@ export async function callClaude(options: {
  */
 export function parseJsonResponse<T = any>(text: string): T | null {
   // Strip markdown code fences
-  let cleaned = text.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim()
+  const cleaned = text.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim()
 
   // Try direct parse
   try { return JSON.parse(cleaned) } catch {}

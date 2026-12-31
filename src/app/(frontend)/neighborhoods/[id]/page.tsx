@@ -180,6 +180,19 @@ function renderCard(m: any, type: string, slug: string) {
   return <div key={m.entity_id} className="result-card" style={{ cursor: 'default' }}>{content}</div>
 }
 
+/** Local neighborhood graph, pre-computed by layout-neighborhoods.ts; null when missing or too small. */
+function loadLocalGraph(id: string) {
+  try {
+    const graphPath = join(process.cwd(), `public/graph/neighborhoods/${id}.json`)
+    if (!existsSync(graphPath)) return null
+    const graphData = JSON.parse(readFileSync(graphPath, 'utf-8'))
+    if (!graphData.nodes || graphData.nodes.length < 3) return null
+    return graphData
+  } catch {
+    return null
+  }
+}
+
 export default async function NeighborhoodDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const db = getDb()
@@ -289,6 +302,8 @@ export default async function NeighborhoodDetail({ params }: { params: Promise<{
     stakeholder: stakeholderMembers,
   }
 
+  const localGraph = loadLocalGraph(id)
+
   return (
     <div className="detail">
       <JsonLd data={neighborhoodJsonLd(neighborhood)} />
@@ -347,21 +362,12 @@ export default async function NeighborhoodDetail({ params }: { params: Promise<{
       })()}
 
       {/* Local neighborhood graph — pre-computed by layout-neighborhoods.ts */}
-      {(() => {
-        try {
-          const graphPath = join(process.cwd(), `public/graph/neighborhoods/${id}.json`)
-          if (!existsSync(graphPath)) return null
-          const graphData = JSON.parse(readFileSync(graphPath, 'utf-8'))
-          if (!graphData.nodes || graphData.nodes.length < 3) return null
-
-          return (
-            <div className="detail-section">
-              <h2>Knowledge Graph ({graphData.meta.nodeCount} nodes, {graphData.meta.edgeCount} connections)</h2>
-              <ExploreEntityGraph data={graphData} detailSlug="" />
-            </div>
-          )
-        } catch { return null }
-      })()}
+      {localGraph && (
+        <div className="detail-section">
+          <h2>Knowledge Graph ({localGraph.meta.nodeCount} nodes, {localGraph.meta.edgeCount} connections)</h2>
+          <ExploreEntityGraph data={localGraph} detailSlug="" />
+        </div>
+      )}
 
       {neighborhood.primer && (
         <div className="detail-section">

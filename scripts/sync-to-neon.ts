@@ -65,10 +65,21 @@ const COUNT_TABLES = [
 // Helpers
 // ---------------------------------------------------------------------------
 
+/** Replace the password in any postgres:// URL so commands can be logged. */
+function maskConnectionStrings(text: string): string {
+  return text.replace(/(postgres(?:ql)?:\/\/[^:/@\s"']+):[^@\s"']+@/g, '$1:***@')
+}
+
 function run(cmd: string, opts?: { silent?: boolean }): string {
-  if (!opts?.silent) console.log(`  $ ${cmd.slice(0, 120)}${cmd.length > 120 ? '...' : ''}`)
+  const shown = maskConnectionStrings(cmd)
+  if (!opts?.silent) console.log(`  $ ${shown.slice(0, 120)}${shown.length > 120 ? '...' : ''}`)
   if (dryRun) return '(dry run)'
-  return execSync(cmd, { encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 }).trim()
+  try {
+    return execSync(cmd, { encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 }).trim()
+  } catch (err) {
+    // execSync's error message embeds the full command, credentials included.
+    throw new Error(maskConnectionStrings(err instanceof Error ? err.message : String(err)))
+  }
 }
 
 async function getRowCounts(connString: string): Promise<Map<string, number>> {
@@ -266,7 +277,7 @@ async function main() {
   console.log('RMBL Knowledge Commons — Neon Sync')
   console.log('==============================')
   console.log(`Mode: ${mode}`)
-  console.log(`Neon: ${NEON_URL!.replace(/:[^@]+@/, ':***@')}`) // mask password
+  console.log(`Neon: ${maskConnectionStrings(NEON_URL!)}`)
   if (dryRun) console.log('(DRY RUN)')
 
   switch (mode) {

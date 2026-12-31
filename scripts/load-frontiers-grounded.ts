@@ -200,7 +200,7 @@ async function main() {
     let inserted = 0
     let updated = 0
     let linked = 0
-    let frontierIdsThisRun: number[] = []
+    const frontierIdsThisRun: number[] = []
     for (const f of synth.frontiers) {
       const slug = slugify(f.title) + '-r' + runId
       const yearP10 = f.source_year_range ? f.source_year_range[0] : null

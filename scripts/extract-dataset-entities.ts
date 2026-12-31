@@ -130,7 +130,7 @@ async function callClaude(datasetTexts: { id: number; text: string }[]): Promise
     const text = (data.content ?? []).filter((b: any) => b.type === 'text').map((b: any) => b.text).join('') || ''
 
     // Parse JSON array response
-    let cleaned = text.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim()
+    const cleaned = text.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim()
     try {
       const parsed = JSON.parse(cleaned)
       const arr = Array.isArray(parsed) ? parsed : [parsed]
@@ -206,7 +206,7 @@ async function main() {
 
     const startTime = Date.now()
     let sessionProcessed = 0
-    let sessionCost = 0
+    const sessionCost = 0
 
     // Process in batches
     for (let i = 0; i < remaining.length; i += BATCH_SIZE) {

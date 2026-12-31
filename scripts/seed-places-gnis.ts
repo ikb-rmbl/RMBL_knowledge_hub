@@ -173,7 +173,7 @@ async function main() {
     let fuzzyMatches = 0
     let coordsUpdated = 0
     let elevUpdated = 0
-    let typeUpdated = 0
+    const typeUpdated = 0
     let gnisIdAdded = 0
     let newImported = 0
 

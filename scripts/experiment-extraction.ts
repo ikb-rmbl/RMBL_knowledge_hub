@@ -549,7 +549,7 @@ async function callClaudeWithPages(
 function parseExtractionJSON(text: string): VLMExtraction | null {
   // Strip markdown code fences if present
   // Literal newlines inside string values made whole papers fail ('no JSON parsed', pub 415, 2026-09-27)
-  let cleaned = escapeControlCharsInStrings(text.replace(/```json\s*/g, '').replace(/```\s*/g, ''))
+  const cleaned = escapeControlCharsInStrings(text.replace(/```json\s*/g, '').replace(/```\s*/g, ''))
 
   // Try direct parse first
   try { return JSON.parse(cleaned.trim()) } catch {}
@@ -1052,7 +1052,7 @@ async function main() {
       if (e.concepts?.length > 0) {
         reportLines.push(`**Concepts:**`)
         for (const c of e.concepts) {
-          let line = `- **${c.name}** [${c.type}${c.scope ? '/' + c.scope : ''}] — ${c.role}`
+          const line = `- **${c.name}** [${c.type}${c.scope ? '/' + c.scope : ''}] — ${c.role}`
           reportLines.push(line)
           if (c.definition) reportLines.push(`  - ${c.definition}`)
         }

@@ -1,6 +1,8 @@
 /**
- * Sync the Payload child tables `publications_authors` and
- * `publications_keywords` from local to Neon.
+ * Sync the Payload child tables `publications_authors`, `publications_keywords`,
+ * `publications_editors` and `publications_mentors` from local to Neon.
+ * (`publications_geographic_scope` and `stories_participants` are empty on both
+ * databases as of 2026-12-30; add them here if anything starts writing them.)
  *
  * Why this exists: neither sync path covers these tables. `sync-databases.ts`
  * walks per-collection column lists on the parent row only, and
@@ -17,7 +19,7 @@
  * Safety:
  *  - Publications are matched by id AND title hash; an id whose title differs
  *    across the two databases is skipped and reported, never overwritten.
- *  - Neither `authors` nor `keywords` is in the publications curatable
+ *  - None of `authors`, `keywords`, `editors`, `mentors` is in the publications curatable
  *    allowlist (src/collections/shared/curatableFields.ts), so a replace
  *    can't discard a tracked admin curation.
  *  - Per-publication replace (DELETE + INSERT) only for publications whose
@@ -49,11 +51,14 @@ if (!LOCAL_URL || !NEON_URL) {
   process.exit(1)
 }
 
-type ChildTable = 'publications_authors' | 'publications_keywords'
+type ChildTable = 'publications_authors' | 'publications_keywords' | 'publications_editors' | 'publications_mentors'
 
 const COLUMNS: Record<ChildTable, string[]> = {
   publications_authors: ['_order', '_parent_id', 'id', 'given', 'family', 'orcid'],
   publications_keywords: ['_order', '_parent_id', 'id', 'keyword'],
+  publications_editors: ['_order', '_parent_id', 'id', 'given', 'family'],
+  // Serial id, assigned per database (ingest-student-papers inserts on each): compared and copied without it.
+  publications_mentors: ['_order', '_parent_id', 'name'],
 }
 
 /** Order-sensitive signature of one publication's child rows, so we only
@@ -180,6 +185,8 @@ async function main() {
 
     await syncTable(local, neon, 'publications_authors', eligible)
     await syncTable(local, neon, 'publications_keywords', eligible)
+    await syncTable(local, neon, 'publications_editors', eligible)
+    await syncTable(local, neon, 'publications_mentors', eligible)
 
     if (!dryRun) {
       const { rows: [check] } = await neon.query(

@@ -137,7 +137,7 @@ function prepare(p: Paper): { pdf: string; text: string } {
   const ext = extname(p.file).toLowerCase()
   const original = join(dir, `original${ext}`)
   if (!existsSync(original)) execFileSync('aws', ['s3', 'cp', '--only-show-errors', p.s3, original])
-  let pdf = join(dir, 'paper.pdf')
+  const pdf = join(dir, 'paper.pdf')
   if (!existsSync(pdf)) {
     if (ext === '.pdf') writeFileSync(pdf, readFileSync(original))
     else {

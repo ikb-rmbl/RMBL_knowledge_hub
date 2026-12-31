@@ -114,6 +114,8 @@ Datasets are the least-developed collection relative to what is already extracte
 
 **Effort:** 1–2 days + triage time. **Blocks:** D2 counts, D4 gap reports.
 
+**Status (2026-12-30):** dedup done locally — `scripts/merge-duplicate-datasets.ts` (plan from local by DOI → `scripts/output/dataset-dedup/plan.csv`, applied per database in one transaction): 206 copies merged into 117 keepers, 1,578 → 1,372 datasets; one group kept apart (SDP R2D011/R2D012 share a source DOI). Neon dry run clean; the Neon merge + `z-2026-12-30-01-datasets-unique-doi.sql` wait on the runbook in `scripts/output/dataset-dedup/`. Root cause: every copy was created 2026-04-03 to 2026-04-08, before the loader's DOI/title dedup landed (8d6b15d) — not ongoing; the unique index now makes a regression fail loudly. GCMD/keyword tags render decoded with the `CATEGORICAL:*` marker stripped (`lib/tag-label.ts`). Origin queue: Datasets list shows RMBL origin + score; filter "RMBL origin — does not exist", sort by score. 307 left to review (scores are all 1–2, so the score barely orders them).
+
 ### D2. Show re-use on dataset pages
 
 **Why:** `dataset_reuse_events` holds 3,795 events (OpenAlex citing works, companion-paper forward citations classified by an LLM, internal links), but the only public surface is the aggregate on `/metrics`. A dataset's own page says nothing about who used it, and browse cannot sort or filter by re-use. This is phase 3 of `specification/dataset-reuse-design.md`.
@@ -214,6 +216,8 @@ Decided 2026-12-18 (Ian): authors of RMBL-research papers get registry rows; pap
 - First run covers the backlog of 1,132 papers. `work_count` recomputed after each run.
 
 **Effort:** 1–2 days including a spot-check of each tier.
+
+**Status (2026-12-30):** built and applied locally — `scripts/resolve-authors.ts` + `scripts/lib/author-resolver.ts`, evidence in `author_links`. First run: 1,264 links (8 ORCID, 635 stored full name, 532 corroborated, 89 positions → 85 new authors), 278 positions to review (`scripts/output/author-resolve/review.csv`). RMBL-research papers with no author link: 83 → 3. A second run would add 65 links that rest on variants the first run created (unconfirmed) — not applied. Neon waits on A1's Neon half (unpaired-row decisions in `scripts/output/author-keys/author-key-decisions.csv`).
 
 ### A3. Review queue in the admin
 

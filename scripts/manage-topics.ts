@@ -219,7 +219,7 @@ export async function assignTopicsToPublications(opts: ManageTopicsOpts): Promis
   // Process all publications — assign topics to those without, skip those that already have them
   let assigned = 0
   let noMatch = 0
-  let alreadyAssigned = withTopics.length
+  const alreadyAssigned = withTopics.length
   let updated = 0
   const topicDistribution = new Map<string, number>()
 

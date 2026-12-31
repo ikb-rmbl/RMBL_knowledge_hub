@@ -19,7 +19,7 @@ export default function ExplorePublicationsPage() {
         </span>
       </div>
       <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', margin: '0 0 12px' }}>
-        Publications are linked by internal citations and shared authorship (2+ co-authors). Node size reflects external citation count. Colors indicate the publication's primary research area, derived from topic assignments.
+        Publications are linked by internal citations and shared authorship (2+ co-authors). Node size reflects external citation count. Colors indicate the publication&rsquo;s primary research area, derived from topic assignments.
       </p>
       <ExploreEntityGraph data={graphData} detailSlug="publications" detailField="journal" labelField="year" />
     </div>

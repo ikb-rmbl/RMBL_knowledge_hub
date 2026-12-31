@@ -146,7 +146,7 @@ async function main() {
 
     const startTime = Date.now()
     let sessionProcessed = 0, withAuthors = 0, totalAuthors = 0
-    let totalInputTokens = 0, totalOutputTokens = 0
+    const totalInputTokens = 0, totalOutputTokens = 0
 
     for (let i = 0; i < remaining.length; i++) {
       const doc = remaining[i]

@@ -43,7 +43,7 @@ async function fetchPublicationCounts(db: pg.Pool): Promise<void> {
     [staleDays],
   )
 
-  let candidates = rows.slice(0, limit)
+  const candidates = rows.slice(0, limit)
   console.log(`  ${rows.length} publications need update (${candidates.length} to process)`)
 
   if (candidates.length === 0) {
@@ -123,7 +123,7 @@ async function fetchDatasetCounts(db: pg.Pool): Promise<void> {
     [staleDays],
   )
 
-  let candidates = rows.slice(0, limit)
+  const candidates = rows.slice(0, limit)
   console.log(`  ${rows.length} datasets need update (${candidates.length} to process)`)
 
   if (candidates.length === 0) {

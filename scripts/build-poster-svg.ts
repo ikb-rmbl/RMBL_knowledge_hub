@@ -119,7 +119,7 @@ const nodes: Node[] = unified.nodes
 const edges: Edge[] = unified.edges
 console.log(`Loaded ${nodes.length} nodes, ${edges.length} edges`)
 
-let communityMeta = new Map<number, { label: string }>()
+const communityMeta = new Map<number, { label: string }>()
 try {
   const cdata = JSON.parse(readFileSync('public/graph/communities.json', 'utf-8'))
   for (const c of cdata.communities || []) communityMeta.set(c.id, { label: c.title || c.label })
@@ -497,7 +497,7 @@ if (hullLabelTop > 0) {
     const meta = communityMeta.get(commId)
     if (!meta?.label) continue
     // Title-case first letter
-    let label = meta.label
+    const label = meta.label
     // Wrap labels at ~28 chars
     const parts: string[] = []
     let line = ''

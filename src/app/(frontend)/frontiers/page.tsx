@@ -374,7 +374,7 @@ export default async function FrontiersPage({
       <div className="search-results-header">
         <h1 style={{ fontSize: '22px', fontWeight: 600, margin: '0 0 16px' }}>Research Frontiers</h1>
         <p style={{ color: 'var(--color-text-muted)', fontSize: '14px', marginBottom: '16px' }}>
-          Synthesized boundaries between what scientists know and what they don't, with identifiable
+          Synthesized boundaries between what scientists know and what they don&rsquo;t, with identifiable
           paths to push the boundary forward. Each frontier is built from atomic gap-statements
           extracted across the research neighborhoods of the RMBL Knowledge Commons, then clustered
           by semantic similarity and synthesized into a coherent narrative.

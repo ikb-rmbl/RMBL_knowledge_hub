@@ -157,7 +157,7 @@ function detectAndSplit(text: string, title: string, docType: string): TextChunk
   const chunkSize = Math.ceil(text.length / totalChunks)
 
   for (let i = 0; i < totalChunks; i++) {
-    let start = i * chunkSize
+    const start = i * chunkSize
     let end = Math.min(start + chunkSize, text.length)
     // Try to break at paragraph boundary
     if (end < text.length) {
@@ -269,7 +269,7 @@ async function callClaude(prompt: string, text: string, label: string): Promise<
     const inputTokens = data.usage?.input_tokens || 0
     const outputTokens = data.usage?.output_tokens || 0
 
-    let cleaned = responseText.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim()
+    const cleaned = responseText.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim()
     try {
       return { extraction: JSON.parse(cleaned), inputTokens, outputTokens }
     } catch {

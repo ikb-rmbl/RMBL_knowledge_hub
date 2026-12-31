@@ -14,6 +14,8 @@ const PHRASES = [
 ]
 
 export default function FieldLoading({ phrase }: { phrase?: string }) {
+  // Server component: a fresh phrase per render is the point, not an impurity bug.
+  // eslint-disable-next-line react-hooks/purity
   const text = phrase ?? PHRASES[Math.floor(Math.random() * PHRASES.length)]
   return (
     <div className="field-loading" role="status" aria-live="polite">
