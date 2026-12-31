@@ -25,25 +25,30 @@
  * sample of auto-links for spot-checking), decisions.json.
  *
  * Usage:
- *   npx tsx scripts/link-plan-pis.ts [--dry-run] [--target=neon] [--sample=40]
+ *   npx tsx scripts/link-plan-pis.ts [--dry-run] [--target=neon --yes] [--sample=40]
  */
 
 import { createHash } from 'crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { join } from 'path'
-import pg from 'pg'
 import './lib/config.js'
+import { intFlag, parseCli } from './lib/cli.js'
+import { openDb } from './lib/db.js'
 import { embedTexts } from './lib/embedding-cluster.js'
 import { authorKey, piKey } from './lib/person-names.js'
 import {
   type CandidateEvidence, type Decision, YEAR_WINDOW, collaboratorsOf, decide, nameCompat,
 } from './lib/pi-author-match.js'
 
-const args = process.argv.slice(2)
-const dryRun = args.includes('--dry-run')
-const target = args.find((a) => a.startsWith('--target='))?.split('=')[1] ?? 'local'
-if (target !== 'local' && target !== 'neon') throw new Error(`Unknown --target=${target}`)
-const SAMPLE = Number(args.find((a) => a.startsWith('--sample='))?.split('=')[1] ?? 40)
+const args = parseCli({
+  usage: 'npx tsx scripts/link-plan-pis.ts [--dry-run] [--target=local|neon [--yes]] [--sample=40]',
+  description: 'Link research-plan PIs to registry authors (projects.pi_author_id), with evidence beyond the name.',
+  options: { sample: { type: 'string', default: '40', description: 'rows in the audit sample CSV' } },
+  db: true,
+})
+const dryRun = args['dry-run']
+const target = args.target
+const SAMPLE = intFlag(args.sample, 'sample', { min: 0 })!
 
 const OUT = join(import.meta.dirname, 'output', 'plan-pi-links')
 const EMBED_CACHE = join(import.meta.dirname, 'output', 'study-assignment', 'plan-embeddings.json')
@@ -70,9 +75,7 @@ const toCsv = (rows: Record<string, unknown>[]) =>
   rows.length ? [Object.keys(rows[0]).join(','), ...rows.map((r) => Object.values(r).map(csvCell).join(','))].join('\n') + '\n' : ''
 
 async function main() {
-  const url = target === 'neon' ? process.env.NEON_DIRECT_URL : process.env.DATABASE_URL
-  if (!url) throw new Error(`${target === 'neon' ? 'NEON_DIRECT_URL' : 'DATABASE_URL'} is not set`)
-  const db = new pg.Pool({ connectionString: url })
+  const db = await openDb({ target, write: !dryRun, yes: args.yes })
   mkdirSync(OUT, { recursive: true })
   try {
     const { rows: plans } = await db.query<Plan>(
@@ -102,7 +105,7 @@ async function main() {
       candidatesOf.set(p.id, list)
     }
     const candIds = [...new Set([...candidatesOf.values()].flat().map((c) => c.id))]
-    console.log(`Target: ${target}${dryRun ? ' (dry-run)' : ''}`)
+    if (dryRun) console.log("(dry run)")
     console.log(`${plans.length} projects with a PI; ${candIds.length} distinct candidate authors`)
 
     // ------------------------------------------------------------ evidence
@@ -282,7 +285,7 @@ async function main() {
       client.release()
     }
   } finally {
-    await db.end()
+    await db.close()
   }
 }
 

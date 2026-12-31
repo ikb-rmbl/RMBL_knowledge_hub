@@ -3,6 +3,40 @@
 This directory holds modules used by multiple pipeline scripts. Keep modules
 small, single-purpose, and dependency-light.
 
+## Opening a database and reading flags (`db.ts`, `cli.ts`, `env.ts`)
+
+New scripts, and old ones when they are next touched, use these instead of their own
+`new pg.Pool` and `process.argv` handling:
+
+```ts
+import { intFlag, parseCli } from './lib/cli'
+import { openDb } from './lib/db'
+
+const args = parseCli({
+  usage: 'npx tsx scripts/foo.ts [--dry-run] [--target=local|neon [--yes]] [--limit=N]',
+  description: 'One line on what it does.',
+  options: { limit: { type: 'string', description: 'stop after N rows' } },
+  db: true, // --target (default local), --dry-run, --yes
+})
+const db = await openDb({ target: args.target, write: !args['dry-run'], yes: args.yes })
+try { /* db.query(…), db.transaction(async (c) => …) */ } finally { await db.close() }
+```
+
+- `parseCli`: `--help`; unknown flags are an error; `--x=a=b` keeps `a=b` (the old
+  `split('=')[1]` cut it to `a`). `intFlag` / `listFlag` for numbers and lists.
+- `openDb`: local must be this machine and Neon must not; prints `Target: … (host)`;
+  a Neon write without `--yes` stops before connecting; `sslmode=require` is passed as
+  `verify-full` (pg 8's behavior, minus its warning). `resolveDatabase(...).libpqUrl`
+  is the unrewritten string for `psql` / `pg_dump`.
+- `env.ts` loads `.env` (quotes stripped; the shell still wins, but `openDb` says when a
+  connection string came from the shell). Importing `config.ts` also loads it, but
+  `config.ts` requires `PAYLOAD_ADMIN_PASSWORD`; database-only scripts don't need it.
+- A script that always reads Neon and writes local (e.g. `pull-keyed-edits.ts`) calls
+  `openDb` twice with fixed targets and skips `db: true`.
+
+Converted so far: `migrate.ts`, `pull-keyed-edits.ts`, `link-plan-pis.ts`,
+`assign-author-keys.ts`.
+
 ## Author deduplication policy
 
 Module: `author-dedup.ts`

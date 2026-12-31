@@ -27,29 +27,31 @@ import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import pg from 'pg'
-import './lib/config.js' // loads .env
+import { listFlag, parseCli } from './lib/cli.js'
+import { maskUrl, openDb, resolveDatabase } from './lib/db.js'
 
-const args = process.argv.slice(2)
-const flag = (name: string) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3)
-const target = flag('target') ?? 'local'
-const apply = args.includes('--apply')
-const bootstrap = args.includes('--bootstrap')
-const yes = args.includes('--yes')
-const also = (flag('also') ?? '').split(',').map((s) => s.trim()).filter(Boolean)
-
-if (!['local', 'neon'].includes(target)) { console.error(`--target must be local or neon (got "${target}")`); process.exit(1) }
-if (apply && bootstrap) { console.error('Use --apply or --bootstrap, not both.'); process.exit(1) }
-const url = target === 'neon' ? process.env.NEON_DIRECT_URL : process.env.DATABASE_URL
-if (!url) { console.error(`${target === 'neon' ? 'NEON_DIRECT_URL' : 'DATABASE_URL'} is not set.`); process.exit(1) }
-if (target === 'neon' && (apply || bootstrap) && !yes) {
-  console.error('Writing to Neon needs --yes. Run without --apply/--bootstrap first to see what would happen.')
-  process.exit(1)
-}
+const args = parseCli({
+  usage: 'npx tsx scripts/migrate.ts [--target=local|neon] [--apply | --bootstrap [--also=a.sql,b.sql]] [--yes]',
+  description: 'Schema migrations with a per-database ledger (schema_migrations). Status by default.',
+  options: {
+    apply: { type: 'boolean', default: false, description: 'run pending migrations' },
+    bootstrap: { type: 'boolean', default: false, description: 'empty ledger only: record baseline/included.txt as applied' },
+    also: { type: 'string', description: 'with --bootstrap: more files already applied here' },
+  },
+  db: true,
+})
+const target = args.target
+const apply = args.apply
+const bootstrap = args.bootstrap
+const also = listFlag(args.also)
+if (apply && bootstrap) { console.error('Use --apply or --bootstrap, not both.'); process.exit(2) }
+const writes = apply || bootstrap
+// psql needs the URL itself; resolveDatabase applies the same checks openDb does.
+const { libpqUrl: url } = (() => { try { return resolveDatabase({ target, write: writes, yes: args.yes }) } catch (e) { console.error((e as Error).message); process.exit(2) } })()
 
 const SQL_DIR = path.join('scripts', 'sql')
 const BASELINE_LIST = path.join(SQL_DIR, 'baseline', 'included.txt')
-const mask = (s: string) => s.replace(/(postgres(?:ql)?:\/\/[^:/@\s"']+):[^@\s"']+@/g, '$1:***@')
+const mask = maskUrl
 const sha = (file: string) => createHash('sha256').update(fs.readFileSync(file)).digest('hex')
 
 function migrationFiles(): string[] {
@@ -62,10 +64,8 @@ function runPsql(file: string): { ok: boolean; out: string } {
 }
 
 async function main() {
-  const db = new pg.Pool({ connectionString: url, max: 1 })
+  const db = await openDb({ target, write: writes, yes: args.yes, max: 1 })
   try {
-    const host = new URL(url!).hostname
-    console.log(`Target: ${target} (${host})`)
     const { rows: [{ exists }] } = await db.query(`SELECT to_regclass('public.schema_migrations') IS NOT NULL AS exists`)
     if (!exists && (apply || bootstrap)) await db.query(`CREATE TABLE IF NOT EXISTS schema_migrations (
       filename text PRIMARY KEY,
@@ -119,7 +119,7 @@ async function main() {
     }
     console.log(pending.length ? `\nApplied ${pending.length} migration(s).` : 'Nothing to apply.')
   } finally {
-    await db.end()
+    await db.close()
   }
 }
 
