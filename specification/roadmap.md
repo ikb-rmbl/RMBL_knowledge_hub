@@ -313,10 +313,10 @@ Codebase review 2026-12-31 (157 scripts / ~49K lines, 43 lib modules, 73 SQL fil
 - Moved the 9 standalone data files (eras reshape/split, marmot merge, provenance backfills, seeds, reindex) to `scripts/sql/data/`, the analysis query to `sql/queries/`. Files that mix DDL with a seed (`add-eras`, `add-stories`, …) stay as migrations: they are in the baseline and never run again.
 - Local ledger bootstrapped (63 applied). **Neon still to do** (Ian): `npx tsx scripts/migrate.ts --target=neon --bootstrap --yes`, then `--apply --yes` runs the two pending author-registry files (`z-2026-12-18-01-author-keys`, `z-2026-12-30-02-author-links`) — only once the A1 key decisions are made, since that's what they're for.
 
-### S3. `lib/db.ts` and `lib/cli.ts` (1–2 days)
-- One `openDb({target})`: asserts local is localhost, prints the host, requires `--yes` for Neon writes. Today 128 scripts open their own pool, 36 implement the Neon switch five ways, and a shell-exported `DATABASE_URL` overrides `.env` silently.
-- Flag parsing on `node:util` parseArgs with `--help` (147 hand-rolled parsers; `split('=')[1]` truncates values containing `=`). Split `.env` loading from the Payload config import.
-- New scripts use both; old ones migrate when touched or in one mechanical pass.
+### S3. `lib/db.ts` and `lib/cli.ts` — modules DONE 2026-12-31; scripts convert as touched
+- `scripts/lib/db.ts` `openDb({target, write, yes})`: local must be localhost and Neon must not, prints the host, a Neon write needs `--yes`, `transaction()`, `sslmode=require` passed as `verify-full` (silences pg 8's warning on every Neon run). `scripts/lib/cli.ts` `parseCli` on `node:util` parseArgs with `--help`, unknown-flag errors and standard `--target/--dry-run/--yes`. `scripts/lib/env.ts` is the one `.env` loader (quotes stripped; shell still wins but `openDb` reports it), so `config.ts`'s `PAYLOAD_ADMIN_PASSWORD` requirement no longer comes with the database.
+- Converted as the pattern: `migrate.ts`, `pull-keyed-edits.ts`, `link-plan-pis.ts`, `assign-author-keys.ts`. `pg` and `@types/pg` now declared in package.json.
+- Remaining: ~125 scripts with their own pool, ~44 with their own Neon switch, ~260 `split('=')[1]` reads. Convert when a script is next edited, or in one mechanical pass later; a converted script that writes to Neon then needs `--yes` (runbooks in the manual name it as they're converted).
 
 ### S4. Claude calls and provenance (2 days)
 - Route the 6 extraction scripts that call the API directly through `lib/claude-api.ts`; model ids in `config.ts` (7 model strings in 31 files; `claude-sonnet-5`/`-5-5` missing from the pricing table, so their costs use fallback rates).

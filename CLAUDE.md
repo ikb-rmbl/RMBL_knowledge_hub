@@ -369,7 +369,10 @@ specification/               — Project specs (functionality + implementation v
 
 ## Shared Libraries (`scripts/lib/`)
 
-- `config.ts` — All API endpoints, paths, credentials, rate limits; auto-loads `.env` on import
+- `config.ts` — All API endpoints, paths, credentials, rate limits; loads `.env` (via `env.ts`) on import
+- `env.ts` — `.env` loader shared by `config.ts` and `db.ts`; the shell wins, and `openDb` says when a connection string came from the shell
+- `db.ts` — `openDb({ target, write, yes })`: local must be localhost, Neon must not; prints the host; a Neon write needs `--yes`; `transaction()`; `maskUrl`; `resolveDatabase().libpqUrl` for psql. **New scripts use this, not their own `new pg.Pool`**; old ones convert when touched (see `scripts/lib/README.md`)
+- `cli.ts` — `parseCli` on `node:util` parseArgs: `--help`, unknown flags rejected, `db: true` adds `--target/--dry-run/--yes`; `intFlag`, `listFlag`. Replaces hand-rolled `split('=')[1]` parsing (which truncates values containing `=`)
 - `types.ts` — `NormalizedPublication`, `NormalizedDocument`, `NormalizedDataset`, etc.
 - `payload-client.ts` — Payload REST API auth, CRUD, pagination. `patchRecord(..., { pipeline: true })` opts out of curation tracking.
 - `concurrency.ts` — `runConcurrent()`, `runBatch()`, `sleep()`

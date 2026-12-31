@@ -36,20 +36,24 @@
 
 import fs from 'node:fs'
 import path from 'node:path'
-import pg from 'pg'
-import './lib/config.js' // loads .env
+import type pg from 'pg'
+import { parseCli } from './lib/cli.js'
+import { openDb } from './lib/db.js'
 import { curatedList, decideField, indexByKey, mergeCurated, projectKey, sameList, sameValue } from './lib/keyed-pull.js'
 
-const args = process.argv.slice(2)
-const apply = args.includes('--apply')
-const only = args.find((a) => a.startsWith('--collection='))?.split('=')[1]
+const args = parseCli({
+  usage: 'npx tsx scripts/pull-keyed-edits.ts [--collection=authors|projects] [--apply]',
+  description: 'Bring admin edits on authors and projects from Neon down to local, matched by natural key. Dry run unless --apply.',
+  options: {
+    collection: { type: 'string', description: 'authors or projects (default both)' },
+    apply: { type: 'boolean', default: false, description: 'write the changes to local (one transaction)' },
+  },
+})
+const apply = args.apply
+const only = args.collection
 if (only && !['authors', 'projects'].includes(only)) {
   console.error(`--collection must be authors or projects (got "${only}")`)
-  process.exit(1)
-}
-if (!process.env.DATABASE_URL || !process.env.NEON_DIRECT_URL) {
-  console.error('Both DATABASE_URL and NEON_DIRECT_URL must be set in .env.')
-  process.exit(1)
+  process.exit(2)
 }
 const OUT = path.join('scripts', 'output', 'pull-keyed-edits')
 
@@ -236,8 +240,10 @@ function writeCsv(file: string, header: string[], rows: Record<string, unknown>[
 }
 
 async function main() {
-  const local = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 3 })
-  const neon = new pg.Pool({ connectionString: process.env.NEON_DIRECT_URL, max: 3 })
+  const localDb = await openDb({ target: 'local', write: apply, max: 3 })
+  const neonDb = await openDb({ target: 'neon', write: false, max: 3 })
+  const local = localDb.pool
+  const neon = neonDb.pool
   try {
     const neonKeys = await hasAuthorKey(neon)
     console.log(`Neon → local, matched by key (${apply ? 'APPLY' : 'dry run'})`)
@@ -254,9 +260,7 @@ async function main() {
     console.log(`   review: ${path.join(OUT, 'changes.csv')}`)
 
     if (!apply) { console.log('\n[dry run] nothing written. Re-run with --apply.'); return }
-    const client = await local.connect()
-    try {
-      await client.query('BEGIN')
+    await localDb.transaction(async (client) => {
       for (const w of rowWrites) {
         const cols = Object.keys(w.sets)
         const assigns = [...cols.map((c, i) => `${c} = $${i + 2}`), `curated_fields = $${cols.length + 2}::jsonb`]
@@ -268,17 +272,11 @@ async function main() {
           await client.query(`INSERT INTO projects_rels ("order", parent_id, path, ${w.col}) VALUES ($1, $2, $3, $4)`, [it.order, w.parent, w.path, it.id])
         }
       }
-      await client.query('COMMIT')
-      console.log('\nCommitted to local.')
-    } catch (err) {
-      await client.query('ROLLBACK')
-      throw err
-    } finally {
-      client.release()
-    }
+    })
+    console.log('\nCommitted to local.')
   } finally {
-    await local.end()
-    await neon.end()
+    await localDb.close()
+    await neonDb.close()
   }
 }
 

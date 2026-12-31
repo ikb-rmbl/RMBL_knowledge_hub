@@ -19,19 +19,26 @@
  * Needs scripts/sql/z-2026-12-18-01-author-keys.sql on the target first.
  *
  * Usage:
- *   npx tsx scripts/assign-author-keys.ts [--dry-run] [--target=neon] [--decisions=<csv>]
+ *   npx tsx scripts/assign-author-keys.ts [--dry-run] [--target=neon --yes] [--decisions=<csv>]
  */
 import fs from 'fs'
 import path from 'path'
-import pg from 'pg'
+import type pg from 'pg'
+import { parseCli } from './lib/cli'
 import { OUTPUT_DIR } from './lib/config'
+import { openDb } from './lib/db'
 import { readCsvFile } from './lib/csv'
 import { type AuthorRow, compareGiven, familyKey, givenKey, nameKey, pairAuthors } from './lib/author-identity'
 
-const args = process.argv.slice(2)
-const dryRun = args.includes('--dry-run')
-const target = args.find((a) => a.startsWith('--target='))?.split('=')[1] === 'neon' ? 'neon' : 'local'
-const decisionsPath = args.find((a) => a.startsWith('--decisions='))?.split('=')[1]
+const args = parseCli({
+  usage: 'npx tsx scripts/assign-author-keys.ts [--dry-run] [--target=local|neon [--yes]] [--decisions=<csv>]',
+  description: 'Give every author a stable author_key and seed author_name_variants (local); copy keys to Neon by pairing.',
+  options: { decisions: { type: 'string', description: 'reviewed pairing decisions CSV (neon_id,local_id,action)' } },
+  db: true,
+})
+const dryRun = args['dry-run']
+const target = args.target
+const decisionsPath = args.decisions
 const OUT = path.join(OUTPUT_DIR, 'author-keys')
 
 type Row = AuthorRow & { author_key: string | null }
@@ -228,21 +235,20 @@ async function runNeon(local: pg.Pool, neon: pg.Pool) {
 
 async function main() {
   console.log(`Author keys (${target}${dryRun ? ', dry run' : ''})`)
-  if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is not set')
-  const local = new pg.Pool({ connectionString: process.env.DATABASE_URL })
+  // Local is the source of keys; it is only written by a local run.
+  const local = await openDb({ target: 'local', write: target === 'local' && !dryRun })
   try {
-    if (target === 'local') await runLocal(local)
+    if (target === 'local') await runLocal(local.pool)
     else {
-      if (!process.env.NEON_DIRECT_URL) throw new Error('NEON_DIRECT_URL is not set')
-      const neon = new pg.Pool({ connectionString: process.env.NEON_DIRECT_URL })
+      const neon = await openDb({ target: 'neon', write: !dryRun, yes: args.yes })
       try {
-        await runNeon(local, neon)
+        await runNeon(local.pool, neon.pool)
       } finally {
-        await neon.end()
+        await neon.close()
       }
     }
   } finally {
-    await local.end()
+    await local.close()
   }
 }
 
