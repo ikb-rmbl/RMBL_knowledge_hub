@@ -1,19 +1,25 @@
 /**
  * Sync local database to Neon production.
  *
- * Three modes:
- *   full    — Full data sync (truncate + restore). Use for major pipeline runs.
+ * Modes:
+ *   verify  — Compare local and Neon row counts.
  *   safe    — Run enrichment scripts directly against Neon (non-destructive updates).
- *   schema  — Apply SQL migrations to Neon.
+ *   schema  — Replay EVERY scripts/sql file against Neon. Refuses without
+ *             --i-know-this-replays-data-migrations: some files are one-shot
+ *             data changes (e.g. reshape-eras + split-1970s-1980s re-create the
+ *             1970s/1980s eras with new ids and no primers). Apply one new
+ *             migration with psql instead (see CLAUDE.md).
+ *
+ * The former `full` mode (TRUNCATE every Neon content table, restore from a
+ * local dump) was removed 2026-12-31: it wiped every admin edit on production.
+ * Restore production from a backup instead (docs/RESTORE_RUNBOOK.md).
  *
  * Requires NEON_DIRECT_URL in .env (the non-pooler connection string).
  *
  * Usage:
- *   npx tsx scripts/sync-to-neon.ts --mode=full      # Full data sync
  *   npx tsx scripts/sync-to-neon.ts --mode=safe       # Run safe enrichments against Neon
  *   npx tsx scripts/sync-to-neon.ts --mode=schema     # Apply SQL migrations
  *   npx tsx scripts/sync-to-neon.ts --mode=verify     # Compare row counts
- *   npx tsx scripts/sync-to-neon.ts --mode=full --dry-run  # Preview only
  */
 
 import { execSync } from 'child_process'
@@ -28,7 +34,6 @@ const dryRun = args.includes('--dry-run')
 // Load NEON_DIRECT_URL from environment
 const NEON_URL = process.env.NEON_DIRECT_URL
 const LOCAL_DB = 'rmbl_knowledge_hub'
-const DUMP_DIR = '/tmp'
 
 if (!NEON_URL) {
   console.error('Error: NEON_DIRECT_URL environment variable is required.')
@@ -40,21 +45,6 @@ if (!NEON_URL) {
 // Tables in dependency order (parents before children)
 // ---------------------------------------------------------------------------
 
-const TABLES_TRUNCATE_ORDER = [
-  'projects_rels', 'projects',
-  'stories_participants', 'stories_rels', 'stories',
-  'authors_rels', 'authors',
-  'publications_rels', 'publications_keywords', 'publications_authors', 'publications_editors', 'publications_mentors',
-  'references_cited', 'content_chunks',
-  'publications',
-  'datasets_rels', 'datasets',
-  'documents_rels', 'documents',
-  'topics',
-  'payload_locked_documents_rels', 'payload_locked_documents',
-  'payload_preferences_rels', 'payload_preferences',
-  'payload_migrations',
-  'media', 'users',
-]
 
 const COUNT_TABLES = [
   'publications', 'datasets', 'documents', 'stories', 'authors', 'topics',
@@ -122,89 +112,7 @@ async function verify() {
   }
   console.log()
   if (allMatch) console.log('  All counts match!')
-  else console.log('  Counts differ — consider running --mode=full to sync.')
-}
-
-// ---------------------------------------------------------------------------
-// Mode: full — truncate Neon + restore from local dump
-// ---------------------------------------------------------------------------
-
-async function fullSync() {
-  console.log('\n=== Full Data Sync: Local → Neon ===')
-  if (dryRun) console.log('(DRY RUN)')
-
-  // Step 1: Export local data
-  const dumpFile = `${DUMP_DIR}/rmbl_neon_sync.dump`
-  console.log('\nStep 1: Exporting local database...')
-  run(`pg_dump --data-only --format=custom ${LOCAL_DB} -f ${dumpFile}`)
-  console.log('  Export complete.')
-
-  // Step 2: Drop circular FK constraints on Neon
-  console.log('\nStep 2: Dropping circular foreign keys on Neon...')
-  if (!dryRun) {
-    const db = new pg.Pool({ connectionString: NEON_URL, max: 1 })
-    await db.query('ALTER TABLE topics DROP CONSTRAINT IF EXISTS topics_parent_id_topics_id_fk')
-    await db.query('ALTER TABLE projects DROP CONSTRAINT IF EXISTS projects_parent_project_id_fkey')
-    await db.end()
-  }
-  console.log('  Done.')
-
-  // Step 3: Truncate all tables on Neon
-  console.log('\nStep 3: Truncating Neon tables...')
-  if (!dryRun) {
-    const db = new pg.Pool({ connectionString: NEON_URL, max: 1 })
-    await db.query(`TRUNCATE TABLE ${TABLES_TRUNCATE_ORDER.join(', ')} CASCADE`)
-    await db.end()
-  }
-  console.log('  Done.')
-
-  // Step 4: Restore data to Neon
-  console.log('\nStep 4: Restoring data to Neon (this may take several minutes)...')
-  try {
-    run(`pg_restore -d "${NEON_URL}" --data-only --no-owner --no-acl ${dumpFile}`, { silent: true })
-  } catch {
-    // pg_restore returns non-zero on warnings (circular FK ordering), which is OK
-    console.log('  Restore complete (some ordering warnings are normal).')
-  }
-
-  // Step 5: Reset sequences
-  console.log('\nStep 5: Resetting sequences...')
-  if (!dryRun) {
-    const db = new pg.Pool({ connectionString: NEON_URL, max: 1 })
-    const { rows: seqs } = await db.query(`
-      SELECT c.relname as table_name, a.attname as column_name
-      FROM pg_class c
-      JOIN pg_attribute a ON a.attrelid = c.oid
-      JOIN pg_attrdef d ON d.adrelid = c.oid AND d.adnum = a.attnum
-      WHERE c.relkind = 'r' AND d.adbin LIKE '%nextval%'
-      AND c.relnamespace = (SELECT oid FROM pg_namespace WHERE nspname = 'public')
-    `)
-    for (const seq of seqs) {
-      const escId = (s: string) => `"${s.replace(/"/g, '""')}"`
-      try {
-        await db.query(
-          `SELECT setval(pg_get_serial_sequence($1, $2), COALESCE((SELECT MAX(${escId(seq.column_name)}) FROM ${escId(seq.table_name)}), 1))`,
-          [seq.table_name, seq.column_name],
-        )
-      } catch { /* skip if table is empty */ }
-    }
-    await db.end()
-  }
-  console.log('  Done.')
-
-  // Step 6: Re-add circular FK constraints
-  console.log('\nStep 6: Re-adding foreign key constraints...')
-  if (!dryRun) {
-    const db = new pg.Pool({ connectionString: NEON_URL, max: 1 })
-    await db.query('ALTER TABLE topics ADD CONSTRAINT topics_parent_id_topics_id_fk FOREIGN KEY (parent_id) REFERENCES topics(id) ON DELETE SET NULL')
-    await db.query('ALTER TABLE projects ADD CONSTRAINT projects_parent_project_id_fkey FOREIGN KEY (parent_project_id) REFERENCES projects(id) ON DELETE SET NULL')
-    await db.end()
-  }
-  console.log('  Done.')
-
-  // Step 7: Verify
-  console.log('\nStep 7: Verifying...')
-  await verify()
+  else console.log('  Counts differ — see the push sequence in the manual (sync-databases per collection, sync-bulk-to-neon, ...).')
 }
 
 // ---------------------------------------------------------------------------
@@ -284,17 +192,20 @@ async function main() {
     case 'verify':
       await verify()
       break
-    case 'full':
-      await fullSync()
-      break
     case 'safe':
       await safeEnrich()
       break
     case 'schema':
+      if (!args.includes('--i-know-this-replays-data-migrations')) {
+        console.error('Refusing: --mode=schema replays every scripts/sql file, including one-shot data migrations')
+        console.error('(reshape-eras + split-1970s-1980s re-create eras with new ids and lose their primers).')
+        console.error('Apply one new migration instead:  psql "$NEON_DIRECT_URL" -v ON_ERROR_STOP=1 < scripts/sql/<file>.sql')
+        process.exit(1)
+      }
       await applySchema()
       break
     default:
-      console.error(`Unknown mode: ${mode}. Use: verify, full, safe, or schema`)
+      console.error(`Unknown mode: ${mode}. Use: verify, safe, or schema`)
       process.exit(1)
   }
 }

@@ -205,7 +205,7 @@ async function runAuthors(): Promise<void> {
   }
   const flags = [
     dryRun || !rebuild ? '--dry-run' : '',
-    dryRun || !rebuild ? '' : '--load-payload',
+    dryRun || !rebuild ? '' : '--load-payload --i-understand-this-deletes-all-authors',
   ].filter(Boolean).join(' ')
   const opts = { cwd: process.cwd(), encoding: 'utf-8' as const, stdio: 'inherit' as const }
 

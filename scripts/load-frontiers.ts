@@ -31,6 +31,14 @@ import './lib/config.js'
 
 const args = process.argv.slice(2)
 const dryRun = args.includes('--dry-run')
+
+// DANGER: a write run TRUNCATEs frontiers ... CASCADE, which also wipes the grounded frontiers and, by cascade, the planning corpus; links from other tables (frontiers, neighborhoods,
+// planning items) point at those ids. Refuses unless forced; --dry-run is allowed.
+if (!dryRun && !args.includes('--i-understand-this-truncates-frontiers')) {
+  console.error('Refusing to run: this script TRUNCATEs frontiers ... CASCADE, which also wipes the grounded frontiers and, by cascade, the planning corpus.')
+  console.error('Use the grounded-frontier scripts (load-frontiers-grounded.ts). Pass --i-understand-this-truncates-frontiers only inside a planned full rebuild, with fresh backups.')
+  process.exit(1)
+}
 const synPath = args.find((a) => a.startsWith('--syn='))?.split('=')[1] || 'scripts/output/frontiers-synthesized-top100.json'
 const linkedPath = args.find((a) => a.startsWith('--linked='))?.split('=')[1] || 'scripts/output/frontiers-linked-top100.json'
 const clustersPath = args.find((a) => a.startsWith('--clusters='))?.split('=')[1] || 'scripts/output/frontiers-clustered.json'

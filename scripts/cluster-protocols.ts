@@ -26,6 +26,14 @@ import { embedTexts, cosineSimilarity, clusterCandidates, type Cluster } from '.
 
 const args = process.argv.slice(2)
 const dryRun = args.includes('--dry-run')
+
+// DANGER: a write run DELETEs every protocol and every protocol mention, then re-clusters with new ids; links from other tables (frontiers, neighborhoods,
+// planning items) point at those ids. Refuses unless forced; --dry-run is allowed.
+if (!dryRun && !args.includes('--i-understand-this-deletes-all-protocols')) {
+  console.error('Refusing to run: this script DELETEs every protocol and every protocol mention, then re-clusters with new ids.')
+  console.error('Use backfill-candidate-mentions.ts --no-create or resolve-candidates-additive.ts. Pass --i-understand-this-deletes-all-protocols only inside a planned full rebuild, with fresh backups.')
+  process.exit(1)
+}
 const thresholdArg = args.find((a) => a.startsWith('--threshold='))?.split('=')[1]
 const THRESHOLD = thresholdArg ? parseFloat(thresholdArg) : 0.80
 const limitArg = args.find((a) => a.startsWith('--limit='))?.split('=')[1]

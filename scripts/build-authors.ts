@@ -16,7 +16,8 @@
  * Flags:
  *   --dedup-only    Re-run deduplication on existing author-registry.json
  *   --dry-run       Preview changes without writing files or loading
- *   --load-payload  Load authors into Payload CMS after building
+ *   --load-payload  DESTRUCTIVE: delete every author and reload from the JSON caches.
+ *                   Also needs --i-understand-this-deletes-all-authors.
  */
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'fs'
@@ -30,6 +31,17 @@ import type { NormalizedPublication, NormalizedDocument } from './lib/types.js'
 const args = process.argv.slice(2)
 const dryRun = args.includes('--dry-run')
 const loadPayload = args.includes('--load-payload')
+
+// DANGER: --load-payload DELETEs every author and authors_rels row, then
+// rebuilds from the April JSON caches: every author id and URL changes, the
+// Sept 2026 duplicate-author repairs and admin edits are lost, and authors
+// stop lining up with Neon. The registry is now maintained additively
+// (assign-author-keys.ts, resolve-authors.ts). Refuses unless forced.
+if (loadPayload && !args.includes('--dry-run') && !args.includes('--i-understand-this-deletes-all-authors')) {
+  console.error('Refusing to run --load-payload: it deletes and rebuilds the whole author registry (new ids, repairs lost).')
+  console.error('Use assign-author-keys.ts / resolve-authors.ts. See the header comment.')
+  process.exit(1)
+}
 const dedupOnly = args.includes('--dedup-only')
 
 // ---------------------------------------------------------------------------

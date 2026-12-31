@@ -42,7 +42,7 @@ npm run dev          # Start dev server at http://localhost:3000
 npm run test         # Run unit tests (Vitest, 429 tests across ~31 files)
 npm run lint         # ESLint check
 npm run build        # Production build
-npm run pipeline     # Full data pipeline (10 phases)
+npm run pipeline     # All 10 phases (authors phase only reloads with --rebuild-authors); real refreshes follow the manual's staged order
 ```
 
 ### Local Setup
@@ -59,8 +59,7 @@ npm run sync:push        # Send local pipeline data to Neon
 npm run sync:both        # Pull then push
 npm run sync:verify      # Verify local/Neon record counts match
 npm run sync:safe        # Run enrichments directly against Neon (citation counts, embeddings)
-npm run sync:full        # Destructive full restore (truncates Neon, restores from local dump)
-npm run sync:schema      # Apply SQL migrations to Neon
+npm run sync:schema      # Replays EVERY sql file on Neon — refuses without --i-know-this-replays-data-migrations; apply one file with psql instead
 ```
 
 ### Database Sharing
@@ -75,7 +74,7 @@ scripts/export-database.sh   # Export database dump for sharing (excludes sensit
 - **Pipeline scripts use Payload REST API** (requires `npm run dev` running for load/topics/authors phases)
 - **Scraping scripts do NOT need the dev server** — they write to JSON files in `scripts/output/`
 - **PDF text extraction uses system tools** (`pdftotext` from poppler, `tesseract` for OCR) — NOT npm packages
-- **All scraped data is cached** in `scripts/output/` (gitignored) and can be regenerated from source
+- **All scraped data is cached** in `scripts/output/` (gitignored). Much of it can NOT be regenerated (paid LLM extraction results, oral-history transcripts, LexisNexis full text, the rescued rmbl.org pages, runbooks); `npm run backup:caches` copies it and `scripts/data/private/` to `s3://rmbl-hub-backups/caches/`
 - **`push: false`** in payload.config.ts — preserves custom tsvector columns, work_count, embeddings, and SQL tables
 - **Custom SQL tables** (`references_cited`, `publications_mentors`, `content_chunks`, `sync_log`, `duplicate_tombstones`) managed outside Payload schema
 - **Provenance tracking** — `dataSource` + `discoveryMethod` fields distinguish RMBL-database publications from discovered ones
@@ -224,7 +223,6 @@ scripts/
   match-references.ts         — Reference matching + load to references_cited
   match-document-citations.ts — Match document reference strings to publications/documents by DOI/title
   crosslink-datasets.ts       — Publication↔dataset linking from full text
-  link-species-places.ts      — ⚠ DESTRUCTIVE, refuses to run without a force flag: deletes ALL species/places + their mentions and rebuilds from UNRESOLVED candidates only (the #118 bug, unfixed here). Use resolve-candidates-additive.ts.
   resolve-candidates-additive.ts — Additive species/place linking: matches unresolved candidates (not stories) to EXISTING entities by exact name/alias (lib/entity-name-match.ts, shared with load-story-extractions), sets resolved_entity_id, inserts mentions extraction_method='cand_resolve'. Never creates/deletes/renumbers entities. --dry-run/--type. Local only; Neon via sync-replace-entities + sync-bulk entity_mentions.
   link-stories-publications.ts — Story↔publication links (title, researcher, entity matching)
 
@@ -348,6 +346,7 @@ scripts/
 
   # Setup + export (shell)
   setup-local.sh              — Automated local development environment setup
+  backup-caches.sh            — Back up scripts/output/ (minus PDFs, local dumps) + scripts/data/private/ to s3://rmbl-hub-backups/caches/ (`npm run backup:caches`; --dryrun)
   export-database.sh          — Database export for sharing (excludes sensitive tables)
 
   lib/                        — 25+ shared utility modules (config, claude-api, embedding-cluster, payload-client, record-matching, dedup-keys, curation, author-{parsing,dedup}, doi-utils, eml-parser, pdf-{manifest,extract}, crossref-client, dataset-discovery, publication-discovery, sources, topic-rules, itis-client, types, concurrency, extraction-runner, frontier-snapshots, entity-filter)
@@ -487,7 +486,7 @@ See `docs/git-workflow.md` for branching, stacking, and merging patterns. Short 
 - **`scripts/data/private/` is gitignored and holds student PII** (REU roster, REU pub list). The repo is public — never move those files out of it or commit derived per-student lists. Only aggregate reference data (e.g. `reported_metrics`) belongs in git
 - **`npm run sync:schema` re-runs EVERY file in `scripts/sql/` against Neon**, in sort order, swallowing errors — it is not incremental and keeps no applied-migrations ledger. That sweeps in the one-shot data migrations (e.g. `backfill-publication-provenance.sql`, whose own header warns it resets hand-corrected `discovery_method`). To deploy one new migration, run it directly: `psql "$NEON_DIRECT_URL" < scripts/sql/<file>.sql`
 - **Checklist species ids**: `checklist_entries.species_id` holds a species id, and `load-checklists.ts` creates species — run it per database (`--target=neon` resolves against Neon's own species) rather than copying entries raw, and re-run it after `sync-replace-entities` replaces species. Species browse shows species with mentions OR checklist entries.
-- **Refresh hazards (mapped 2026-09-27)**: never run `pipeline.ts --phase=all` (its authors phase is `build-authors --load-payload`: deletes + rebuilds the whole author registry from April JSON, reassigning every id and losing the incident repairs); never `load-frontiers.ts` (TRUNCATE…CASCADE takes the grounded frontiers + planning items); `cluster-concepts/protocols/stakeholders` delete every mention of their type and reassign ids; re-running `detect-communities` + `load-neighborhoods` repurposes neighborhood ids and cascades away frontier links. `sync-bulk-to-neon` raw-copies entity/item ids (run `sync-replace-entities` first and verify id alignment) and its neighborhoods/frontiers/planning sections must go together. Oral histories (story_type='oral_history') are excluded from story extraction, species backfill and dedup.
+- **Refresh hazards (mapped 2026-09-27)**: `build-authors --load-payload` deletes + rebuilds the whole author registry from April JSON, reassigning every id and losing the incident repairs (refuses without `--i-understand-this-deletes-all-authors`; `pipeline.ts` runs it only with `--rebuild-authors`); `load-frontiers.ts` TRUNCATE…CASCADE takes the grounded frontiers + planning items; `cluster-concepts/protocols/stakeholders` delete every mention of their type and reassign ids — all three refuse to write without their `--i-understand-…` force flag; `sync:full` was removed (2026-12-31); re-running `detect-communities` + `load-neighborhoods` repurposes neighborhood ids and cascades away frontier links. `sync-bulk-to-neon` raw-copies entity/item ids (run `sync-replace-entities` first and verify id alignment) and its neighborhoods/frontiers/planning sections must go together. Oral histories (story_type='oral_history') are excluded from story extraction, species backfill and dedup.
 - **`documents.provenance` is SQL-only** (`z-2026-11-12-01`), written by `load-to-payload.ts`'s post-load UPDATE for legacy-website docs (fills NULLs only, so re-runs backfill), and synced to Neon via `pipelineFields`. The legacy docs' 7 topics are registered in `topic-rules.ts` (group "RMBL Institutional"). The loader creates registered topics that are missing, but never unregistered ones: `manage-topics.ts --organize-only` re-parents any unregistered parentless topic
 - `load-to-payload.ts` has incremental dedup (DOI + title+year for publications, DOI + title for datasets) plus a tombstone check that skips records matching `duplicate_tombstones` — safe to re-run
 - **Pipeline writes that go through Payload REST must pass `{ pipeline: true }` to `patchRecord`** — otherwise the curation hook treats the script's writes as admin edits and falsely marks fields as curated. The flag adds `?context[pipeline]=true` which the hook checks.
