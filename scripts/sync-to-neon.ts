@@ -4,11 +4,9 @@
  * Modes:
  *   verify  — Compare local and Neon row counts.
  *   safe    — Run enrichment scripts directly against Neon (non-destructive updates).
- *   schema  — Replay EVERY scripts/sql file against Neon. Refuses without
- *             --i-know-this-replays-data-migrations: some files are one-shot
- *             data changes (e.g. reshape-eras + split-1970s-1980s re-create the
- *             1970s/1980s eras with new ids and no primers). Apply one new
- *             migration with psql instead (see CLAUDE.md).
+ *
+ * Schema changes: scripts/migrate.ts (ledger-based; the old `schema` mode that
+ * replayed every scripts/sql file was removed 2026-12-31).
  *
  * The former `full` mode (TRUNCATE every Neon content table, restore from a
  * local dump) was removed 2026-12-31: it wiped every admin edit on production.
@@ -18,12 +16,10 @@
  *
  * Usage:
  *   npx tsx scripts/sync-to-neon.ts --mode=safe       # Run safe enrichments against Neon
- *   npx tsx scripts/sync-to-neon.ts --mode=schema     # Apply SQL migrations
  *   npx tsx scripts/sync-to-neon.ts --mode=verify     # Compare row counts
  */
 
 import { execSync } from 'child_process'
-import { existsSync, readdirSync } from 'fs'
 import pg from 'pg'
 import './lib/config.js' // loads .env
 
@@ -147,37 +143,6 @@ async function safeEnrich() {
 }
 
 // ---------------------------------------------------------------------------
-// Mode: schema — apply SQL migrations to Neon
-// ---------------------------------------------------------------------------
-
-async function applySchema() {
-  console.log('\n=== Apply SQL Migrations to Neon ===')
-  if (dryRun) console.log('(DRY RUN)')
-
-  const sqlDir = `${process.cwd()}/scripts/sql`
-  if (!existsSync(sqlDir)) {
-    console.log('  No SQL migrations directory found.')
-    return
-  }
-
-  const files = readdirSync(sqlDir).filter((f) => f.endsWith('.sql')).sort()
-  console.log(`  Found ${files.length} migration files:`)
-
-  for (const file of files) {
-    console.log(`\n  --- ${file} ---`)
-    if (dryRun) {
-      console.log(`  Would run: psql "$NEON_DIRECT_URL" < scripts/sql/${file}`)
-      continue
-    }
-    try {
-      run(`psql "${NEON_URL}" < ${sqlDir}/${file}`)
-    } catch (err) {
-      console.error(`  Warning: ${file} had errors (may be OK if already applied)`)
-    }
-  }
-}
-
-// ---------------------------------------------------------------------------
 // Main
 // ---------------------------------------------------------------------------
 
@@ -195,17 +160,8 @@ async function main() {
     case 'safe':
       await safeEnrich()
       break
-    case 'schema':
-      if (!args.includes('--i-know-this-replays-data-migrations')) {
-        console.error('Refusing: --mode=schema replays every scripts/sql file, including one-shot data migrations')
-        console.error('(reshape-eras + split-1970s-1980s re-create eras with new ids and lose their primers).')
-        console.error('Apply one new migration instead:  psql "$NEON_DIRECT_URL" -v ON_ERROR_STOP=1 < scripts/sql/<file>.sql')
-        process.exit(1)
-      }
-      await applySchema()
-      break
     default:
-      console.error(`Unknown mode: ${mode}. Use: verify, safe, or schema`)
+      console.error(`Unknown mode: ${mode}. Use: verify or safe (schema changes: scripts/migrate.ts)`)
       process.exit(1)
   }
 }

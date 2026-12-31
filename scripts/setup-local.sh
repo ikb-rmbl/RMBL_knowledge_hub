@@ -71,32 +71,29 @@ else
   echo "  ✓ Database created"
 fi
 
-# Enable pgvector
-echo "  Enabling pgvector extension..."
-psql rmbl_knowledge_hub -c "CREATE EXTENSION IF NOT EXISTS vector;" 2>/dev/null
-echo "  ✓ pgvector enabled"
+# Schema: the committed baseline (Neon schema 2026-12-31, Payload tables
+# included), the reference tables, then any migration newer than the baseline.
+# Only on an empty database: an existing one keeps its schema and just gets
+# pending migrations.
+TABLES=$(psql rmbl_knowledge_hub -Atc "select count(*) from pg_tables where schemaname='public'")
+if [ "$TABLES" = "0" ]; then
+  echo "  Loading schema baseline..."
+  psql rmbl_knowledge_hub -X -q -v ON_ERROR_STOP=1 -f scripts/sql/baseline/schema.sql > /dev/null
+  psql rmbl_knowledge_hub -X -q -v ON_ERROR_STOP=1 -f scripts/sql/baseline/reference-data.sql > /dev/null
+  npx tsx scripts/migrate.ts --bootstrap
+  echo "  ✓ Baseline loaded"
+else
+  echo "  ✓ Database already has $TABLES tables — keeping its schema"
+fi
+echo "  Applying pending migrations..."
+npx tsx scripts/migrate.ts --apply
+echo "  ✓ Schema up to date"
 
-# Run SQL migrations
 echo ""
-echo "Running SQL migrations..."
-for sql_file in scripts/sql/*.sql; do
-  echo "  Applying $(basename $sql_file)..."
-  psql rmbl_knowledge_hub < "$sql_file" 2>/dev/null || true
-done
-echo "  ✓ Migrations complete"
-
-# Initial schema via Payload (requires temporary push:true)
-echo ""
-echo "The database needs Payload's core tables. You have two options:"
-echo ""
-echo "  Option A (recommended): Get a database dump from another developer:"
-echo "    pg_restore -d rmbl_knowledge_hub path/to/dump.dump"
-echo ""
-echo "  Option B: Start the dev server to let Payload create tables:"
-echo "    1. Temporarily set push: true in src/payload.config.ts"
-echo "    2. Run: npm run dev"
-echo "    3. Set push: false back in src/payload.config.ts"
-echo "    4. Run the pipeline to populate data: npm run pipeline"
+echo "The database now has the full schema but no content. To get data:"
+echo "  - a dump from another maintainer:  pg_restore --data-only -d rmbl_knowledge_hub <dump>"
+echo "    (or restore a nightly production dump: npm run restore:list / restore:db)"
+echo "  - or rebuild from sources with the staged refresh in the Knowledge Commons manual."
 echo ""
 
 echo "================================="
@@ -104,7 +101,7 @@ echo "Setup complete!"
 echo ""
 echo "Next steps:"
 echo "  1. Edit .env with your settings (DATABASE_URL, PAYLOAD_SECRET, etc.)"
-echo "  2. Get a database dump or run the pipeline to populate data"
+echo "  2. Load data (see above)"
 echo "  3. Start the dev server: npm run dev"
 echo "  4. Visit http://localhost:3000"
 echo ""

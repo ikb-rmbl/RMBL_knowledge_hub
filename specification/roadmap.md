@@ -307,10 +307,11 @@ Codebase review 2026-12-31 (157 scripts / ~49K lines, 43 lib modules, 73 SQL fil
 - `scripts/backup-caches.sh` (`npm run backup:caches`): `scripts/output/` (minus PDFs and local dumps) and `scripts/data/private/` → `s3://rmbl-hub-backups/caches/`. First run 702 files, 674 MB. Not yet scheduled.
 - Docs that disagreed with the code fixed (README build steps, restore runbook, CLAUDE.md, the manual's pipeline warning).
 
-### S2. Schema from the repo (1–2 days)
-- Commit a schema baseline (`pg_dump --schema-only` of Neon, Payload tables included); `setup-local.sh` loads it instead of replaying SQL before the Payload tables exist (it currently swallows every error).
-- `schema_migrations(filename, sha256, applied_at, target)` ledger + a runner that stops on the first error and skips applied files; replaces `sync:schema`.
-- Move the 14 one-shot data files (eras reshape/split, marmot merge, provenance backfills, seeds, reindex) to `scripts/sql/data/`, out of the replay.
+### S2. Schema from the repo — DONE locally 2026-12-31 (Neon ledger bootstrap pending)
+- `scripts/sql/baseline/`: `schema.sql` (Neon `pg_dump --schema-only`, 70 tables incl. Payload's), `reference-data.sql` (eras with primers, reported_metrics), `included.txt` (the 61 migrations the baseline contains). Verified: an empty database built from it, bootstrapped and migrated matches local's schema apart from the known Neon/local drift (Neon's extra `idx_references_cited_story`, `item_type NOT NULL`, column order).
+- `scripts/migrate.ts`: `schema_migrations(filename, sha256, applied_at, applied_by, note)` ledger; status by default (read-only), `--apply` runs pending files through psql in one transaction each and stops on the first error, edited applied files are reported and never re-run, `--bootstrap` records the baseline on an empty ledger, Neon writes need `--yes`. `sync:schema` now runs its status on Neon; sync-to-neon's schema mode is gone. `setup-local.sh` loads the baseline into an empty database instead of replaying SQL before the Payload tables exist.
+- Moved the 9 standalone data files (eras reshape/split, marmot merge, provenance backfills, seeds, reindex) to `scripts/sql/data/`, the analysis query to `sql/queries/`. Files that mix DDL with a seed (`add-eras`, `add-stories`, …) stay as migrations: they are in the baseline and never run again.
+- Local ledger bootstrapped (63 applied). **Neon still to do** (Ian): `npx tsx scripts/migrate.ts --target=neon --bootstrap --yes`, then `--apply --yes` runs the two pending author-registry files (`z-2026-12-18-01-author-keys`, `z-2026-12-30-02-author-links`) — only once the A1 key decisions are made, since that's what they're for.
 
 ### S3. `lib/db.ts` and `lib/cli.ts` (1–2 days)
 - One `openDb({target})`: asserts local is localhost, prints the host, requires `--yes` for Neon writes. Today 128 scripts open their own pool, 36 implement the Neon switch five ways, and a shell-exported `DATABASE_URL` overrides `.env` silently.
