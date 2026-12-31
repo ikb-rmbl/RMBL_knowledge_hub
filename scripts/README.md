@@ -57,11 +57,8 @@ npm run sync:pull        # download curated edits to local
 npm run sync:safe        # citation counts + embeddings for new items
 ```
 
-### Full restore (destructive — replaces all Neon data)
-```bash
-npm run sync:verify      # compare local vs Neon row counts
-npm run sync:full        # truncate + restore from local dump
-```
+### Restoring production
+The old `sync:full` (truncate Neon, restore from local) was removed: it wiped every admin edit. Restore from a backup instead — see `docs/RESTORE_RUNBOOK.md`.
 
 ### Schema changes (new columns/tables)
 ```bash

@@ -52,7 +52,7 @@ Answer these in order:
 
 **Is local also affected?**
 - If you ran a destructive script locally, restore local from S3 too
-- If only Neon is affected, you can restore from local instead via `npm run sync:full`
+- If only Neon is affected, restore it from PITR or a nightly dump. Do not copy local over it: local lacks production's admin edits (the old `sync:full` that did this was removed).
 
 ---
 

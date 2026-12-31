@@ -18,6 +18,14 @@ import { isJunkEntityName } from './lib/entity-filter.js'
 
 const args = process.argv.slice(2)
 const dryRun = args.includes('--dry-run')
+
+// DANGER: a write run DELETEs every concept and every concept mention, then re-clusters with new ids; links from other tables (frontiers, neighborhoods,
+// planning items) point at those ids. Refuses unless forced; --dry-run is allowed.
+if (!dryRun && !args.includes('--i-understand-this-deletes-all-concepts')) {
+  console.error('Refusing to run: this script DELETEs every concept and every concept mention, then re-clusters with new ids.')
+  console.error('Use backfill-candidate-mentions.ts --no-create or resolve-candidates-additive.ts. Pass --i-understand-this-deletes-all-concepts only inside a planned full rebuild, with fresh backups.')
+  process.exit(1)
+}
 const thresholdArg = args.find((a) => a.startsWith('--threshold='))?.split('=')[1]
 const THRESHOLD = thresholdArg ? parseFloat(thresholdArg) : 0.82
 

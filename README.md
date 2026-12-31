@@ -130,7 +130,7 @@ npx tsx scripts/enrich-abstracts.ts --step=all
 # 4. Load into Payload (requires npm run dev in another terminal)
 npx tsx scripts/load-to-payload.ts
 npx tsx scripts/manage-topics.ts
-npx tsx scripts/build-authors.ts --load-payload
+npx tsx scripts/build-authors.ts --load-payload --i-understand-this-deletes-all-authors  # first build ONLY: deletes + rebuilds the registry
 
 # 5. PDF processing
 npx tsx scripts/download-pdfs.ts --collection=documents
@@ -149,7 +149,10 @@ npx tsx scripts/extract-longform-entities.ts --collection=documents  # >120KB do
 npx tsx scripts/load-document-extractions.ts  # JSON → entity_candidates
 
 # 8. Link/cluster entity candidates → canonical entities + mentions
-npx tsx scripts/link-species-places.ts
+#    First build ONLY: the cluster-* scripts delete and renumber their entity type
+#    (they refuse without a force flag). On an existing database use the additive
+#    resolve-candidates-additive.ts + backfill-candidate-mentions.ts --no-create.
+npx tsx scripts/resolve-candidates-additive.ts
 npx tsx scripts/cluster-concepts.ts
 npx tsx scripts/cluster-protocols.ts
 npx tsx scripts/cluster-stakeholders.ts
@@ -268,7 +271,7 @@ scripts/                      # 60+ pipeline scripts (see CLAUDE.md for full inv
   extract-text.ts             # PDF → text (pdftotext + tesseract OCR fallback)
   load-to-payload.ts          # Bulk loader (incremental dedup + tombstone check)
   extract-{document,longform,dataset,story}-entities.ts  # LLM entity extraction
-  link-species-places.ts      # Species + Places canonicalization (ITIS-aware)
+  resolve-candidates-additive.ts  # Species + Places linking to existing entities (additive)
   cluster-{concepts,protocols,stakeholders}.ts  # Embedding-based clustering
   backfill-species-mentions.ts  # Text-search widening
   build-{explore,collection,unified}-graph.ts   # Knowledge graph construction
@@ -354,7 +357,6 @@ npm run sync:safe                    # citation counts + embeddings directly on 
 **Full restore (destructive — replaces all Neon data):**
 ```bash
 npm run sync:verify                  # compare local vs production
-npm run sync:full                    # truncate + restore from local dump
 ```
 
 See `scripts/README.md` for detailed deployment workflow documentation.

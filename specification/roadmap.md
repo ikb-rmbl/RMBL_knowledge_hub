@@ -297,14 +297,49 @@ Prerequisites: D1, A1–A2 and the story-link precision tier, otherwise per-pers
 
 ---
 
+## Maintainability and reproducibility (added 2026-12-31)
+
+Codebase review 2026-12-31 (157 scripts / ~49K lines, 43 lib modules, 73 SQL files). Main findings: destructive paths guarded only by documentation; no way to build a fresh database from the repo; irreplaceable inputs with no backup; the same plumbing (database connections, flags, Claude calls, name keys) re-implemented across 100+ scripts.
+
+### S1. Safety and backups — DONE 2026-12-31 (branch chore/maintainability-stage1)
+- `sync:full` removed (it truncated Neon and restored local over it, wiping admin edits). `sync:schema` refuses without `--i-know-this-replays-data-migrations` (replaying `reshape-eras.sql` + `split-1970s-1980s.sql` re-creates the 1970s/1980s eras with new ids and no primers).
+- Force flags on `build-authors --load-payload`, `load-frontiers`, `cluster-concepts/protocols/stakeholders`. `link-species-places.ts` deleted (superseded by `resolve-candidates-additive.ts`).
+- `scripts/backup-caches.sh` (`npm run backup:caches`): `scripts/output/` (minus PDFs and local dumps) and `scripts/data/private/` → `s3://rmbl-hub-backups/caches/`. First run 702 files, 674 MB. Not yet scheduled.
+- Docs that disagreed with the code fixed (README build steps, restore runbook, CLAUDE.md, the manual's pipeline warning).
+
+### S2. Schema from the repo (1–2 days)
+- Commit a schema baseline (`pg_dump --schema-only` of Neon, Payload tables included); `setup-local.sh` loads it instead of replaying SQL before the Payload tables exist (it currently swallows every error).
+- `schema_migrations(filename, sha256, applied_at, target)` ledger + a runner that stops on the first error and skips applied files; replaces `sync:schema`.
+- Move the 14 one-shot data files (eras reshape/split, marmot merge, provenance backfills, seeds, reindex) to `scripts/sql/data/`, out of the replay.
+
+### S3. `lib/db.ts` and `lib/cli.ts` (1–2 days)
+- One `openDb({target})`: asserts local is localhost, prints the host, requires `--yes` for Neon writes. Today 128 scripts open their own pool, 36 implement the Neon switch five ways, and a shell-exported `DATABASE_URL` overrides `.env` silently.
+- Flag parsing on `node:util` parseArgs with `--help` (147 hand-rolled parsers; `split('=')[1]` truncates values containing `=`). Split `.env` loading from the Payload config import.
+- New scripts use both; old ones migrate when touched or in one mechanical pass.
+
+### S4. Claude calls and provenance (2 days)
+- Route the 6 extraction scripts that call the API directly through `lib/claude-api.ts`; model ids in `config.ts` (7 model strings in 31 files; `claude-sonnet-5`/`-5-5` missing from the pricing table, so their costs use fallback rates).
+- Store model, prompt hash and run date with every extraction result.
+- Generalize `lib/extraction-runner.ts` (exists, 0 importers) for the four extract-*-entities scripts (~1,650 lines). Supersedes the 2026-05 queue's llm-batch-runner and batch-insert ideas.
+
+### S5. Pruning and shared helpers (1–2 days)
+- Archive ~25 one-shot / superseded / experiment scripts to `scripts/archive/` (fix-author-*, relink-primers, fix-primer-citations, restore-curated-from-pitr, backfill-fr-document-types, update-projects-2026, pilot-grounded-frontiers, select-experiment-papers, results-to-markdown, old diagnostics; seed-projects once the 10 programs move to a data file). Keep the active refresh steps (experiment-extraction, load-extraction-results, backfill-candidate-mentions, news/Lexis scrapers).
+- Delete unused `ExportButton.tsx`, `ExpandableTopics.tsx`, the `voyageai` dependency; archive the WordPress and v1.0 specs and the frontier pilot output.
+- One `names.ts` (8 surname+initial key variants, inconsistent accent folding), one DOI normalizer, a CSV writer in `lib/csv.ts`, `lib/neon-copy.ts` for the 7 push scripts.
+- Audit the 26 scripts that UPDATE curatable tables without checking `curated_fields`.
+
+### S6. Encode the refresh and harden CI (3–5 days)
+- Commit the runbooks (`docs/runbooks/`); keep a markdown source for the refresh and push order.
+- `refresh.ts --stage=` / `push.ts --stage=` that run the manual's order with its flags.
+- CI: lint + `tsc`, and a job that applies baseline + migrations to Postgres with pgvector and dry-runs the sync/merge scripts. Pin Node (`.nvmrc`), declare `pg` + `@types/pg`, complete `.env.example`.
+
 ## Previously queued
 
 - **FR-notice tier-3 acquisition** — BLM ePlanning scrape → USFS R02/GMUG → USFWS ECOS (`specification/policy-corpus-acquisition/`).
 - **Year-end discovery + ingest run (~end of 2026)** — alongside the routine discovery pass, ingest the hand-collected queue with `npx tsx scripts/ingest-curated-papers.ts --input=scripts/data/year-end-ingest-queue-2026.json [--upload]` (two out-of-print pollination/bumble bee PDFs + papers from the 2019 RMBL pollination list missing from the Commons; `hold` items need a decision first). Before the run: decide the two remaining `hold` items and `rmblResearch` for the two out-of-print PDFs (hosting cleared 2026-12-16; needs `--upload`). Run it locally only, between the discover and triage stages of the refresh, and let the ordered push carry the rows to Neon by id (running `--target=neon` before the push would create second copies under Neon ids).
 - **Colorado River Science Wiki (surveyed 2026-12-16)** — coloradoriverscience.org lists 1,117 publications (its Zotero library, group 4274378); 52 were already in the Commons. The 12 about the Gunnison Basin / East River that we lacked are in the year-end queue (unreviewed, so they pass through RMBL-research triage). Decided 2026-12-16: of the 185 Colorado-mountain-headwaters papers (context for RMBL work, not about the basin) the 30 sharing two or more authors with established RMBL researchers are queued too, also unreviewed; the 2012 Aspinall Unit Record of Decision + FEIS are queued in the queue's `documents` section (linked at the wiki, full text indexed). Left out: the other 155 headwaters papers, the 867 basin-wide or Lower Basin papers, the 75 data/tool links (basin-scale agency portals), and the wiki prose (no licence stated). Tiered list: `scripts/output/colorado-river-science-wiki/publication-candidates.csv`.
 - **Entity extraction for SDP datasets** — done for 168 of 173 SDP products as of 2026-12-17; 5 remain (`extract-dataset-entities.ts`).
-- **Scripts cleanup queue** (2026-05-18 audit): extract `lib/llm-batch-runner`, generalize `lib/extraction-runner`, extract `lib/batch-insert`, tests for `build-authors` + `load-to-payload`.
+- **Scripts cleanup queue** (2026-05-18 audit) — superseded by "Maintainability and reproducibility" above.
 - **Templatization for peer institutions** — Layer 1 (config extraction) when ready.
-- **Neon password rotation** + patch the `sync-to-neon.ts` log line that prints the connection string.
+- **Neon password rotation** (the `sync-to-neon.ts` log line was masked in #158; the rotation itself is still to confirm).
 - **404 routes return 200** (#12) — defer to next Next.js bump.
-- **eslint config crash** — `npm run lint` fails on main (eslintrc/plugin circular structure); fix or migrate to flat config.
