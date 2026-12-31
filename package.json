@@ -2,7 +2,7 @@
   "name": "rmbl-knowledge-commons",
   "version": "0.2.0",
   "private": true,
-  "description": "RMBL Knowledge Commons — unified search across documents, publications, and datasets",
+  "description": "RMBL Knowledge Commons \u2014 unified search across documents, publications, and datasets",
   "type": "module",
   "scripts": {
     "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",
@@ -23,7 +23,7 @@
     "sync:both": "tsx scripts/sync-databases.ts --direction=both",
     "sync:verify": "tsx scripts/sync-to-neon.ts --mode=verify",
     "sync:safe": "tsx scripts/sync-to-neon.ts --mode=safe",
-    "sync:schema": "tsx scripts/sync-to-neon.ts --mode=schema",
+    "sync:schema": "tsx scripts/migrate.ts --target=neon",
     "sync:futures": "tsx scripts/sync-bulk-to-neon.ts --only=futures",
     "worklist:export": "tsx scripts/export-pdf-worklist.ts",
     "pdf:ingest-manual": "tsx scripts/ingest-manual-pdfs.ts",
@@ -33,7 +33,8 @@
     "backup:test-restore": "AWS_PROFILE=rmbl-backup bash scripts/test-restore.sh",
     "restore:list": "AWS_PROFILE=rmbl-backup bash scripts/restore-database.sh --list",
     "restore:db": "AWS_PROFILE=rmbl-backup bash scripts/restore-database.sh",
-    "backup:caches": "bash scripts/backup-caches.sh"
+    "backup:caches": "bash scripts/backup-caches.sh",
+    "db:migrate": "tsx scripts/migrate.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",

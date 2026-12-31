@@ -70,7 +70,7 @@ chmod +x scripts/setup-local.sh
 ./scripts/setup-local.sh
 ```
 
-The setup script checks prerequisites, installs dependencies, creates the database, enables pgvector, and runs SQL migrations.
+The setup script checks prerequisites, installs dependencies, creates the database, and builds the schema from the committed baseline (`scripts/sql/baseline/`: production's schema, Payload tables included, plus the eras and reported-metrics reference data), then applies any newer migration with `scripts/migrate.ts`. It does not load content.
 
 ### Getting the Data
 
@@ -79,20 +79,23 @@ The setup script checks prerequisites, installs dependencies, creates the databa
 # The exporting developer runs:
 ./scripts/export-database.sh
 
-# You restore the dump:
-psql rmbl_knowledge_hub < scripts/output/schema.sql
+# You restore the data (setup-local.sh has already built the schema):
 pg_restore -d rmbl_knowledge_hub --data-only --no-owner scripts/output/rmbl_knowledge_hub_YYYYMMDD.dump
 ```
 
 **Option B — Build from scratch using the pipeline:**
-```bash
-# Temporarily set push: true in src/payload.config.ts to create Payload tables
-npm run dev    # start server, let Payload create tables, then stop
-# Set push: false back in src/payload.config.ts
+Follow the staged refresh in the Knowledge Commons manual (`docs/RMBL-Knowledge-Commons-Manual.docx`). The schema already exists, so there is no need to switch Payload's `push` on. `npm run pipeline` runs only part of that refresh.
 
-# Run the full data pipeline
-npm run pipeline
+### Schema changes
+
+New tables and columns are SQL migrations in `scripts/sql/` (`z-YYYY-MM-DD-NN-<name>.sql`), tracked in a `schema_migrations` ledger per database:
+```bash
+npx tsx scripts/migrate.ts                         # local: pending files, edited files
+npx tsx scripts/migrate.ts --apply                 # run pending (one transaction each, stops on error)
+npx tsx scripts/migrate.ts --target=neon           # production status (npm run sync:schema)
+npx tsx scripts/migrate.ts --target=neon --apply --yes
 ```
+One-time data changes go in `scripts/sql/data/` and are run by hand, never by the runner.
 
 ### Start Developing
 
